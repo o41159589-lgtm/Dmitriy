@@ -282,3 +282,19 @@ async function TL_prefetchShop(){
   window.addEventListener('error',e=>{if(e.target&&e.target!==window)return;report(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);});
   window.addEventListener('unhandledrejection',e=>report('Promise: '+((e.reason&&e.reason.message)||e.reason),''));
 })();
+
+
+/* ── Общий фон: textures/sky.svg на всех страницах ── */
+(function(){
+  function apply(){
+    if(document.getElementById('tl-sky-bg')||/admin/i.test(location.pathname))return;
+    var st=document.createElement('style');
+    st.id='tl-sky-style';
+    st.textContent='html,body{background:transparent!important}'+
+      '#tl-sky-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#6FAADA url(textures/sky.svg) center top/cover no-repeat}';
+    document.head.appendChild(st);                 // в конец head — перекрывает старые стили страниц
+    var d=document.createElement('div');d.id='tl-sky-bg';
+    document.body.insertBefore(d,document.body.firstChild);
+  }
+  if(document.body)apply();else document.addEventListener('DOMContentLoaded',apply);
+})();

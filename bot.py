@@ -3087,8 +3087,15 @@ async def start_web():
     logger.info(f"HTTP :{PORT}")
 
 async def main():
-    await db.init_db()
+    logger.info("Запуск: инициализация БД…")
+    try:
+        await asyncio.wait_for(db.init_db(), timeout=90)
+    except asyncio.TimeoutError:
+        logger.error("init_db завис >90с (проверь DB_PATH / диск)")
+        raise
+    logger.info("БД готова, поднимаю веб-сервер…")
     await start_web()
+    logger.info("Веб-сервер поднят, запускаю фоновые задачи и polling")
     asyncio.create_task(daily_backup())
     asyncio.create_task(sync_nft_pack())
     asyncio.create_task(gift_media_loop())      # при старте и далее раз в час
