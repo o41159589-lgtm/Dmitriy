@@ -910,7 +910,7 @@ async def set_tower_max_mult(val: float):
 
 # ── MAINTENANCE / GAME SWITCHES ──────────────────────────────────────────
 GAME_KEYS = ["european_roulette", "gta_roulette", "mines", "tower",
-             "blackjack", "plinko", "rocket"]
+             "blackjack", "plinko", "rocket", "cases"]
 
 
 async def _get_setting_str(key: str, default: str = "") -> str:
@@ -973,7 +973,7 @@ async def set_game_luck_coeff(game: str, coeff: float):
 
 
 # ── СТАТИСТИКА ПО РЕЖИМАМ (точные ставки/выплаты каждой партии) ───────────
-STAT_GAMES = ["european_roulette", "mines", "tower", "gta_roulette", "blackjack", "plinko", "rocket"]
+STAT_GAMES = ["european_roulette", "mines", "tower", "gta_roulette", "blackjack", "plinko", "rocket", "cases"]
 
 
 async def _ensure_game_stats():
@@ -1078,14 +1078,18 @@ async def _ensure_daily_cols():
     db = await _get_conn()
     for ddl in ("ALTER TABLE users ADD COLUMN streak INTEGER DEFAULT 0",
                 "ALTER TABLE users ADD COLUMN best_streak INTEGER DEFAULT 0",
-                "ALTER TABLE users ADD COLUMN last_daily TEXT"):
+                "ALTER TABLE users ADD COLUMN last_daily TEXT",
+                "ALTER TABLE users ADD COLUMN case_keys INTEGER DEFAULT 0"):
         try: await db.execute(ddl)
         except Exception: pass          # колонка уже есть
     await db.commit()
     _daily_cols_ready = True
 
 
-def _daily_view(streak, last, best, today, yesterday, rewards, claimed_now=False, reward=0):
+CASE_KEYS_CAP = 100          # больше 100 ключей накопить нельзя
+
+
+def _daily_view(streak, last, best, today, yesterday, rewards, claimed_now=False, reward=0, keys=0, key_given=0):
     alive = last in (today, yesterday)
     eff = int(streak or 0) if alive else 0
     claimed_today = (last == today)
@@ -1093,37 +1097,79 @@ def _daily_view(streak, last, best, today, yesterday, rewards, claimed_now=False
     return {"streak": eff, "best": int(best or 0), "claimed_today": claimed_today, "claimed_now": claimed_now,
             "reward": reward, "rewards": rewards,
             "cycle_day": ((eff - 1) % len(rewards)) + 1 if eff else 0,
-            "next_reward": rewards[(ns - 1) % len(rewards)]}
+            "next_reward": rewards[(ns - 1) % len(rewards)],
+            "keys": int(keys or 0), "keys_cap": CASE_KEYS_CAP, "key_given": int(key_given)}
 
 
 async def get_daily(uid: int, today: str, yesterday: str, rewards: list):
     await _ensure_daily_cols()
     db = await _get_conn()
-    async with db.execute("SELECT streak,last_daily,best_streak FROM users WHERE user_id=?", (int(uid),)) as cur:
+    async with db.execute("SELECT streak,last_daily,best_streak,case_keys FROM users WHERE user_id=?", (int(uid),)) as cur:
         row = await cur.fetchone()
     if not row: return None
-    return _daily_view(row[0], row[1], row[2], today, yesterday, rewards)
+    return _daily_view(row[0], row[1], row[2], today, yesterday, rewards, keys=row[3])
 
 
 async def claim_daily(uid: int, today: str, yesterday: str, rewards: list):
-    """Один раз в сутки: продлевает серию и начисляет монеты. Повторный вызов в тот же день ничего не даёт."""
+    """Один раз в сутки: продлевает серию, начисляет монеты и 1 ключ от кейса. Повторный вызов в тот же день ничего не даёт."""
     await _ensure_daily_cols()
     async with _tx() as db:
-        async with db.execute("SELECT streak,last_daily,best_streak,balance FROM users WHERE user_id=?", (int(uid),)) as cur:
+        async with db.execute("SELECT streak,last_daily,best_streak,balance,case_keys FROM users WHERE user_id=?", (int(uid),)) as cur:
             row = await cur.fetchone()
         if not row: return None
         streak, last, best, bal = int(row[0] or 0), row[1], int(row[2] or 0), _to_int(row[3])
+        keys = int(row[4] or 0)
         if last == today:
-            return _daily_view(streak, last, best, today, yesterday, rewards)
+            return _daily_view(streak, last, best, today, yesterday, rewards, keys=keys)
         streak = streak + 1 if last == yesterday else 1
         best = max(best, streak)
         reward = int(rewards[(streak - 1) % len(rewards)])
-        await db.execute("UPDATE users SET streak=?, best_streak=?, last_daily=?, balance=? WHERE user_id=?",
-                         (streak, best, today, str(bal + reward), int(uid)))
+        new_keys = min(CASE_KEYS_CAP, keys + 1)           # каждый день серии — по ключу
+        await db.execute("UPDATE users SET streak=?, best_streak=?, last_daily=?, balance=?, case_keys=? WHERE user_id=?",
+                         (streak, best, today, str(bal + reward), new_keys, int(uid)))
         await db.commit()
-        v = _daily_view(streak, today, best, today, yesterday, rewards, claimed_now=True, reward=reward)
+        v = _daily_view(streak, today, best, today, yesterday, rewards, claimed_now=True, reward=reward,
+                        keys=new_keys, key_given=new_keys - keys)
         v["balance"] = bal + reward
         return v
+
+
+# ── КЕЙСЫ: ключи ─────────────────────────────────────────────────────────
+async def get_case_keys(uid: int) -> int:
+    await _ensure_daily_cols()
+    db = await _get_conn()
+    async with db.execute("SELECT case_keys FROM users WHERE user_id=?", (int(uid),)) as cur:
+        row = await cur.fetchone()
+    return int(row[0] or 0) if row else 0
+
+
+async def try_spend_keys(uid: int, n: int):
+    """Атомарно списывает n ключей. Возвращает остаток или None, если ключей не хватает."""
+    await _ensure_daily_cols()
+    n = int(n)
+    if n <= 0: return None
+    async with _tx() as db:
+        async with db.execute("SELECT case_keys FROM users WHERE user_id=?", (int(uid),)) as cur:
+            row = await cur.fetchone()
+        if not row: return None
+        cur_keys = int(row[0] or 0)
+        if cur_keys < n: return None
+        await db.execute("UPDATE users SET case_keys=? WHERE user_id=?", (cur_keys - n, int(uid)))
+        await db.commit()
+        return cur_keys - n
+
+
+async def add_case_keys(uid: int, n: int) -> int:
+    """Вернуть/выдать ключи (с учётом потолка). Возвращает новое число ключей."""
+    await _ensure_daily_cols()
+    async with _tx() as db:
+        async with db.execute("SELECT case_keys FROM users WHERE user_id=?", (int(uid),)) as cur:
+            row = await cur.fetchone()
+        if not row: return 0
+        new_keys = max(0, min(CASE_KEYS_CAP, int(row[0] or 0) + int(n)))
+        await db.execute("UPDATE users SET case_keys=? WHERE user_id=?", (new_keys, int(uid)))
+        await db.commit()
+        return new_keys
 
 
 async def migrate_mines_cap():

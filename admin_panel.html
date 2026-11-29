@@ -2064,7 +2064,7 @@ async function loadRev(){
     msg.style.display='none';grid.style.display='grid';
     const sg=v=>(v>=0?'+':'')+v;
     const GN={european_roulette:['🎰','Европ. рулетка'],mines:['💣','Мины'],tower:['🗼','Башня'],gta_roulette:['🔫','GTA рулетка'],
-              blackjack:['🃏','Блэкджек'],plinko:['🟣','Plinko'],rocket:['🚀','Ракета']};
+              blackjack:['🃏','Блэкджек'],plinko:['🟣','Plinko'],rocket:['🚀','Ракета'],cases:['🧰','Кейсы']};
     const gcards=Object.entries(d.games||{}).map(([k,g])=>{
       const [ic,nm]=GN[k]||['🎲',k], up=g.profit>=0, empty=!g.games;
       return `<div class="gc2 ${empty?'empty':up?'up':'down'}">
@@ -2251,7 +2251,7 @@ async function lkSave(g){
 
 // Maintenance / per-game switches
 const GAME_LABELS={european_roulette:'🎡 Евр. рулетка',gta_roulette:'🔫 GTA рулетка',mines:'💣 Мины',tower:'🗼 Башня',
-  blackjack:'🃏 Блэкджек',plinko:'🟣 Plinko',rocket:'🚀 Ракета'};
+  blackjack:'🃏 Блэкджек',plinko:'🟣 Plinko',rocket:'🚀 Ракета',cases:'🧰 Кейсы'};
 async function loadMaintenance(){
   try{
     const d=await api('/api/admin/maintenance');

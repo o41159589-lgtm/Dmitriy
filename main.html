@@ -463,6 +463,31 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
 .daily-card.tier-2{--c1:#FF5C7A;--c2:#E0203F;--cg:255,60,100}
 .daily-card.tier-3{--c1:#C07CFF;--c2:#7A3CFF;--cg:160,100,255}
 .daily-card.tier-4{--c1:#5CE8FF;--c2:#2F8CFF;--cg:70,200,255}
+
+/* ── Ключи от кейсов (серия заходов) ── */
+.dly-keys{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:16px;text-decoration:none;
+  background:linear-gradient(180deg,#141414,#0B0B0B);border:1px solid rgba(255,201,77,.28);box-shadow:0 0 18px rgba(255,201,77,.07)}
+.dly-keys:active{transform:scale(.985)}
+.dk-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;
+  background:linear-gradient(135deg,#7A5A12,#FFC94D);box-shadow:0 0 14px rgba(255,201,77,.35)}
+.dk-mid{flex:1;min-width:0}
+.dk-t{font-size:11px;font-weight:900;letter-spacing:.4px;color:#E8E8E8}
+.dk-t b{color:#FFC94D;font-size:13px}
+.dk-bar{height:5px;border-radius:99px;background:#1c1c1c;margin-top:6px;overflow:hidden}
+.dk-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#B8860B,#FFC94D);transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.dk-go{font-size:11px;font-weight:900;color:#FFC94D;white-space:nowrap}
+.dk-new{animation:dkPop .9s cubic-bezier(.2,.9,.3,1)}
+@keyframes dkPop{0%{transform:scale(.9);box-shadow:0 0 0 rgba(255,201,77,0)}40%{transform:scale(1.03);box-shadow:0 0 30px rgba(255,201,77,.6)}100%{transform:scale(1)}}
+
+.cases-banner{position:relative;display:block;overflow:hidden;border-radius:20px;border:1px solid rgba(255,201,77,.28);
+  background:radial-gradient(90% 120% at 85% 50%,rgba(255,201,77,.22),transparent 60%),linear-gradient(135deg,#171717,#080808)}
+.cases-banner .cb-glow{position:absolute;right:6%;top:50%;width:46%;aspect-ratio:1;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,201,77,.35),transparent 65%);animation:cbPulse 2.6s ease-in-out infinite}
+.cases-banner .cb-text{position:absolute;left:7%;top:50%;transform:translateY(-50%)}
+.cases-banner .cb-title{font-size:clamp(26px,9vw,44px);font-weight:900;letter-spacing:2px;color:#fff;line-height:1;text-shadow:0 0 22px rgba(255,201,77,.45)}
+.cases-banner .cb-sub{margin-top:8px;font-size:clamp(10px,3vw,13px);font-weight:800;color:#FFC94D;letter-spacing:.4px}
+.cases-banner .cb-box{position:absolute;right:9%;top:50%;width:30%;transform:translateY(-50%);filter:drop-shadow(0 6px 16px rgba(0,0,0,.6));animation:cbBob 3s ease-in-out infinite}
+@keyframes cbPulse{0%,100%{opacity:.7;transform:translateY(-50%) scale(1)}50%{opacity:1;transform:translateY(-50%) scale(1.12)}}
+@keyframes cbBob{0%,100%{transform:translateY(-50%) rotate(-3deg)}50%{transform:translateY(-56%) rotate(3deg)}}
 .dly-head{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .dly-fire{position:relative;width:62px;height:72px;flex:0 0 auto}
 .dly-fire svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px rgba(var(--cg),.85))}
@@ -663,6 +688,11 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
       <div class="dly-track" id="dly-track"></div>
       <button class="dly-btn" id="dly-btn" disabled>Загрузка…</button>
       <div class="dly-sub" id="dly-sub"></div>
+      <a class="dly-keys" id="dly-keys" href="cases.html">
+        <div class="dk-ic">🔑</div>
+        <div class="dk-mid"><div class="dk-t">Ключи от кейсов <b id="dk-n">0</b>/<span id="dk-cap">100</span></div><div class="dk-bar"><i id="dk-bar" style="width:0%"></i></div></div>
+        <div class="dk-go">Кейсы ›</div>
+      </a>
     </div>
     <div class="prof-menu-card">
       <div class="prof-menu-row" onclick="openTopup()"><div class="prof-menu-icon" style="background:linear-gradient(135deg,#E8C000,#FFD600)">⭐</div><div class="prof-menu-label">Пополнить звёзды</div><span class="prof-menu-arr">›</span></div>
@@ -699,6 +729,17 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
   <a class="game-card banner-card" href="blackjack.html" style="background: url('banner_blackjack.webp') center/cover no-repeat; aspect-ratio: 1600/584; width: 100%; min-height: auto !important"></a>
   <a class="game-card banner-card" href="plinko.html" style="background: url('banner_plinko.webp') center/cover no-repeat; aspect-ratio: 1600/584; width: 100%; min-height: auto !important"></a>
   <a class="game-card banner-card" href="rocket.html" style="background: url('banner_rocket.webp') center/cover no-repeat; aspect-ratio: 1600/584; width: 100%; min-height: auto !important"></a>
+  <a class="game-card banner-card cases-banner" href="cases.html" style="aspect-ratio: 1600/584; width: 100%; min-height: auto !important">
+    <div class="cb-glow"></div>
+    <div class="cb-text"><div class="cb-title">КЕЙСЫ</div><div class="cb-sub">Открывай · выигрывай · рискуй</div></div>
+    <div class="cb-box"><svg viewBox="0 0 120 100" width="100%" height="100%">
+      <defs><linearGradient id="cbg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#B8860B"/></linearGradient>
+      <linearGradient id="cbg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3A"/><stop offset="1" stop-color="#151515"/></linearGradient></defs>
+      <rect x="14" y="44" width="92" height="46" rx="8" fill="url(#cbg2)" stroke="#FFC94D" stroke-width="2.5"/>
+      <path d="M14 48 Q14 18 60 18 Q106 18 106 48 Z" fill="url(#cbg2)" stroke="#FFC94D" stroke-width="2.5"/>
+      <rect x="52" y="40" width="16" height="22" rx="4" fill="url(#cbg1)"/><circle cx="60" cy="50" r="3" fill="#151515"/>
+      <rect x="14" y="44" width="92" height="5" fill="url(#cbg1)" opacity=".9"/></svg></div>
+  </a>
 </div>
 
 </div>
@@ -840,6 +881,9 @@ function renderDaily(d,opt){
     sub.innerHTML=`Следующая награда через <b id="dly-timer">${_hms(_dlyLeft)}</b> · <b>+${d.next_reward} 🪙</b>`
       +(tomorrowBonus?' — <b>бонусный день!</b>':(d.cycle_day<N?` · до бонуса <b>+${bonus} 🪙</b> — ${left} ${_plDays(left)}`:''));
   }
+  {const kn=d.keys||0,kc=d.keys_cap||100;document.getElementById('dk-n').textContent=kn;document.getElementById('dk-cap').textContent=kc;
+   document.getElementById('dk-bar').style.width=Math.min(100,Math.round(kn/kc*100))+'%';
+   if(opt.popIndex!=null){const kb=document.getElementById('dly-keys');kb.classList.remove('dk-new');void kb.offsetWidth;kb.classList.add('dk-new');}}
   clearInterval(_dlyTimer);
   _dlyTimer=setInterval(()=>{_dlyLeft--;const t=document.getElementById('dly-timer');if(t)t.textContent=_hms(_dlyLeft);if(_dlyLeft<=0){clearInterval(_dlyTimer);loadDaily();}},1000);
 }
@@ -890,7 +934,7 @@ async function claimDailyBtn(){
       _celebrate(btn,d.reward,isBonus);
       try{const h=Telegram.WebApp.HapticFeedback;h.notificationOccurred('success');if(isBonus)setTimeout(()=>h.impactOccurred('heavy'),160);}catch(e){}
       if(userData){userData.balance=d.balance;updateUI();}
-      toast(`🔥 Серия ${d.streak} ${_plDays(d.streak)} · +${d.reward} 🪙`,'ok');
+      toast(`🔥 Серия ${d.streak} ${_plDays(d.streak)} · +${d.reward} 🪙`+(d.key_given?' · +1 🔑':''),'ok');
       renderDaily(d,{rollFrom:before,popIndex:d.cycle_day-1});
     }else renderDaily(d);
   }catch(e){btn.disabled=false;}

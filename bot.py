@@ -1584,7 +1584,7 @@ _BLOCKED_STATIC = {"dev_snippet.html", "telegram_mini_app.html"}
 _PAGE_TO_GAME = {
     "european_roulette.html": "european_roulette", "gta_roulette.html": "gta_roulette",
     "mines.html": "mines", "tower.html": "tower", "blackjack.html": "blackjack",
-    "plinko.html": "plinko", "rocket.html": "rocket",
+    "plinko.html": "plinko", "rocket.html": "rocket", "cases.html": "cases",
 }
 _GAMENAME_TO_GAME = {"Блэкджек": "blackjack", "Plinko": "plinko",
                      "Ракета": "rocket"}
@@ -1597,6 +1597,7 @@ def _api_game_key(path: str, body: dict):
     if path.startswith("/api/plinko/"): return "plinko"
     if path.startswith("/api/blackjack/"): return "blackjack"
     if path.startswith("/api/rocket/"): return "rocket"
+    if path.startswith("/api/cases/"): return "cases"
     return None
 
 # API, доступные во время техработ (всё остальное блокируется для обычных игроков)
@@ -1932,6 +1933,120 @@ async def api_daily_claim(req):
     if res.get("claimed_now"):
         await db.add_history(uid, "daily", res["reward"], f"Ежедневный бонус: серия {res['streak']} дн.")
     return web.json_response({"ok": True, "seconds_left": _daily_secs_left(), **res})
+
+
+# ════════════════════════════════════════
+#  КЕЙСЫ
+#  Все решения (приз, удача) — только на сервере, клиент лишь рисует результат.
+#  prizes: (приз в монетах, вес). ref — «стоимость» кейса для понятия выигрыш/проигрыш:
+#      приз < ref  → проигрыш · приз == ref → возврат · приз > ref → выигрыш
+# ════════════════════════════════════════
+CASES = {
+    "streak": {
+        "name": "Кейс серии", "icon": "🔑", "currency": "keys", "price": 1, "ref": 1, "max_qty": 100,
+        "desc": "Каждый день серии — по ключу. Копи до 100 и открывай сразу пачкой.",
+        "prizes": [(0, 530), (1, 300), (2, 100), (3, 40), (5, 20), (10, 7), (25, 2), (50, 1)],
+    },
+    "coins": {
+        "name": "Кейс удачи", "icon": "🧰", "currency": "coins", "price": 50, "ref": 50, "max_qty": 10,
+        "desc": "Открывается за 50 монет. Можно остаться ни с чем — можно сорвать куш.",
+        "prizes": [(0, 200), (10, 190), (25, 190), (40, 140), (50, 100), (75, 80), (100, 60),
+                   (200, 30), (500, 8), (2500, 2)],
+    },
+}
+
+def _case_public(cid: str) -> dict:
+    c = CASES[cid]
+    tw = sum(w for _, w in c["prizes"])
+    return {"id": cid, "name": c["name"], "icon": c["icon"], "currency": c["currency"], "price": c["price"],
+            "ref": c["ref"], "max_qty": c["max_qty"], "desc": c["desc"],
+            "prizes": [{"v": v, "chance": round(w * 100 / tw, 2)} for v, w in c["prizes"]]}
+
+def _case_pick(c: dict, mode):
+    """mode: "win" | "lose" | None (честный взвешенный выбор)."""
+    ref = c["ref"]
+    pool = c["prizes"]
+    if mode == "win":
+        sub = [(v, w) for v, w in pool if v > ref]
+        pool = sub or pool
+    elif mode == "lose":
+        sub = [(v, w) for v, w in pool if v < ref]
+        pool = sub or pool
+    tw = sum(w for _, w in pool)
+    r = _rng.random() * tw
+    acc = 0.0
+    for v, w in pool:
+        acc += w
+        if r < acc: return v
+    return pool[-1][0]
+
+async def luck_rolls(uid: int, game: str, n: int) -> list:
+    """То же, что luck_roll, но сразу на n открытий (удача читается из БД один раз)."""
+    luck = await db.get_luck(uid)
+    if luck == 100: return ["win"] * n
+    if luck == 0:   return ["lose"] * n
+    k = await db.get_global_luck_coeff()
+    if game in db.LUCK_KEYS:
+        k *= await db.get_game_luck_coeff(game)
+    dev = (k - 1.0) if luck < 0 else ((luck - 50) / 50.0) * k
+    p = min(1.0, abs(dev))
+    mode = "win" if dev > 0 else "lose"
+    return [mode if (p > 0 and _rng.random() < p) else None for _ in range(n)]
+
+async def api_cases_info(req):
+    uid = int(req.get("tg_uid") or 0)
+    u = await db.get_user(uid)
+    if not u: return web.json_response({"error": "no user"}, status=404)
+    return web.json_response({"ok": True, "balance": u["balance"], "keys": await db.get_case_keys(uid),
+                              "keys_cap": db.CASE_KEYS_CAP,
+                              "cases": [_case_public(cid) for cid in CASES]})
+
+async def api_cases_open(req):
+    uid = int(req.get("tg_uid") or 0)
+    try:
+        data = await req.json()
+        cid = str(data.get("case", ""))
+        qty = int(data.get("qty", 1))
+    except Exception as e:
+        return web.json_response({"error": f"invalid params: {e}"}, status=400)
+    c = CASES.get(cid)
+    if not c: return web.json_response({"error": "unknown case"}, status=400)
+    if qty < 1 or qty > c["max_qty"]: return web.json_response({"error": "bad qty"}, status=400)
+    u = await db.get_user(uid)
+    if not u: return web.json_response({"error": "user not found"}, status=404)
+    if await db.is_banned(uid): return web.json_response({"error": "⛔ Вы заблокированы."}, status=403)
+
+    # 1) атомарно списываем ключи / монеты
+    cost = 0
+    if c["currency"] == "keys":
+        keys_left = await db.try_spend_keys(uid, qty)
+        if keys_left is None: return web.json_response({"error": "Не хватает ключей"}, status=400)
+    else:
+        cost = c["price"] * qty
+        if await db.try_debit(uid, cost) is None:
+            return web.json_response({"error": "Недостаточно монет"}, status=400)
+        keys_left = await db.get_case_keys(uid)
+
+    # 2) сервер решает, что выпало (с учётом удачи)
+    modes = await luck_rolls(uid, "cases", qty)
+    prizes = [_case_pick(c, m) for m in modes]
+    total = sum(prizes)
+
+    # 3) начисляем выигрыш и пишем статистику
+    new_bal = await db.add_to_balance(uid, total) if total > 0 else (await db.get_user(uid))["balance"]
+    await db.log_game_result("cases", uid, cost, total)
+    ref_total = c["ref"] * qty
+    if total > ref_total:
+        await db.add_history(uid, "win", total, f"{c['name']} ×{qty}: выпало {total} 🪙")
+    elif total < ref_total and cost > 0:
+        await db.add_history(uid, "lose", cost - total, f"{c['name']} ×{qty}: выпало {total} 🪙")
+    elif total > 0:
+        await db.add_history(uid, "win", total, f"{c['name']} ×{qty}: выпало {total} 🪙")
+    await db.update_spin_stats(uid, total > cost, total, max(0, cost - total))
+    name = u.get("first_name", "?")
+    fire_log(log_game(uid, name, "Кейсы", cost, "Выигрыш" if total > cost else "Проигрыш", total, new_bal))
+    return web.json_response({"ok": True, "prizes": prizes, "total": total, "cost": cost, "ref_total": ref_total,
+                              "balance": new_bal, "keys": keys_left})
 
 # Static
 BASE = Path(__file__).parent
@@ -2936,6 +3051,8 @@ async def start_web():
     app.router.add_post("/api/client_error",           api_client_error)
     app.router.add_get ("/api/daily",                  api_daily_get)
     app.router.add_post("/api/daily/claim",            api_daily_claim)
+    app.router.add_get ("/api/cases/info",             api_cases_info)
+    app.router.add_post("/api/cases/open",             api_cases_open)
     app.router.add_get ("/api/admin/user_activity",    api_admin_user_activity)
     app.router.add_get ("/api/admin/avatar/{uid}",     api_admin_avatar)
     app.router.add_get ("/api/admin/game_luck",        api_admin_get_game_luck)
