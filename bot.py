@@ -2978,6 +2978,55 @@ async def api_rocket_cashout(req):
     return web.json_response(await _rocket_resolve(uid, g, cash_now=True))
 
 
+
+# ════════════════════════════════════════
+#  Ошибки (сервер + JS клиента) -> админка, «Группа» -> «Ошибки»
+# ════════════════════════════════════════
+_main_loop = None
+_err_times: list = []
+_client_err_last: dict = {}
+
+class _ErrorLogHandler(logging.Handler):
+    """Сохраняет ERROR+ записи логгера в glogs (category='errors')."""
+    def __init__(self):
+        super().__init__(level=logging.ERROR)
+    def emit(self, record):
+        try:
+            loop = _main_loop
+            if loop is None or loop.is_closed(): return
+            now = time.time()
+            _err_times[:] = [t for t in _err_times if now - t < 60]
+            if len(_err_times) >= 30: return                       # не заспамить
+            _err_times.append(now)
+            text = f"⚠️ [{record.name}] {record.getMessage()}"
+            if record.exc_info:
+                import traceback
+                text += "\n" + "".join(traceback.format_exception(*record.exc_info))[-1500:]
+            loop.call_soon_threadsafe(
+                lambda: asyncio.ensure_future(db.add_glog(0, "errors", text[:3500])))
+        except Exception:
+            pass
+
+async def api_client_error(req):
+    """JS-ошибки из мини-аппа (отправляет shared.js)."""
+    uid = int(req.get("tg_uid") or 0)
+    try:
+        d = await req.json()
+    except Exception:
+        return web.json_response({"ok": False}, status=400)
+    now = time.time()
+    if now - _client_err_last.get(uid, 0) < 2:                     # не чаще раза в 2 сек на пользователя
+        return web.json_response({"ok": True})
+    _client_err_last[uid] = now
+    page = str(d.get("page", ""))[:60]
+    msg = str(d.get("msg", ""))[:500]
+    where = str(d.get("where", ""))[:120]
+    try:
+        await db.add_glog(0, "errors", f"🖥 JS · {page} · uid {uid}\n{msg}\n{where}")
+    except Exception:
+        pass
+    return web.json_response({"ok": True})
+
 async def start_web():
     app = web.Application(middlewares=[guard_middleware], client_max_size=1024**2)
     app.router.add_get("/", serve_app)
