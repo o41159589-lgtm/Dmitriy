@@ -365,27 +365,28 @@ async function loadShopGifts(){
   shopLoaded=true;
   const botInner=document.getElementById('bot-gifts-inner');
 
+  const eyesEl=document.getElementById('shop-eyes-loader');
+  if(eyesEl) _shopLoaderCtrl=TL_mountEyesLoader(eyesEl);
   const cached=_readShopCache('tl_shop_gifts_cache');
   if(cached){
     shopGifts=cached.gifts||[];_rememberMedia(shopGifts);
     _dbg('SHOP','cache','⚡ '+shopGifts.length+' gifts from prefetch cache');
     await preloadAnimatedStickers(shopGifts);
     if(!shopGifts.length){if(botInner)botInner.innerHTML='<div class="empty"><span class="empty-i">🎁</span><p>Подарки временно недоступны</p></div>';}
-    else renderBotGifts();
+    else await renderBotGifts();
+    if(_shopLoaderCtrl){_shopLoaderCtrl.stop();_shopLoaderCtrl=null;}
     renderOwnerGifts();
     return;
   }
 
-  const eyesEl=document.getElementById('shop-eyes-loader');
-  if(eyesEl) _shopLoaderCtrl=TL_mountEyesLoader(eyesEl);
   try{
     const data=await get('/api/gifts');
     shopGifts=data.gifts||[];_rememberMedia(shopGifts);
     _dbg('SHOP','/api/gifts',shopGifts.length+' gifts loaded');
     await preloadAnimatedStickers(shopGifts); // keep the loader up until animations are actually ready
-    if(_shopLoaderCtrl){_shopLoaderCtrl.stop();_shopLoaderCtrl=null;}
     if(!shopGifts.length){if(botInner)botInner.innerHTML='<div class="empty"><span class="empty-i">🎁</span><p>Подарки временно недоступны</p></div>';}
-    else renderBotGifts();
+    else await renderBotGifts();
+    if(_shopLoaderCtrl){_shopLoaderCtrl.stop();_shopLoaderCtrl=null;}
   }catch(e){
     if(_shopLoaderCtrl){_shopLoaderCtrl.stop();_shopLoaderCtrl=null;}
     if(botInner)botInner.innerHTML='<div class="empty"><span class="empty-i">⚠️</span><p>Не удалось загрузить подарки</p></div>';
@@ -413,7 +414,7 @@ function giftCard(gift,source){
     sticker_is_video:gift.sticker_is_video||false,sticker_is_animated:gift.sticker_is_animated||false,
   }).replace(/"/g,'&quot;');
   return `<div class="${cls}" onclick="openBuyModal(${gd},'${source}')">
-    <div class="gift-emoji-wrap" id="gw-${source}-${gift.id}">${giftMediaHTML(gift)||`<span class="gift-emoji">${emoji}</span>`}</div>
+    <div class="gift-emoji-wrap" id="gw-${source}-${gift.id}">${giftMediaHTML(gift)||`<span class="gift-emoji"${gift.sticker_file_id?' style="opacity:0"':''}>${emoji}</span>`}</div>
     <div class="gift-name">${gift.name||'Подарок'}</div>
     <div class="gift-price"><img src="textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle;margin-right:2px"> ${displayCost} монет</div>
     ${remaining}
@@ -443,6 +444,7 @@ async function _pumpStickers(){
     const g=wrap._gift,box=wrap._box;
     const ok=await renderGiftSticker(box,g.sticker_file_id,g.sticker_is_video,g.sticker_is_animated);
     wrap._queued=false;
+    if(!ok){wrap._failed=true;if(wrap._emoji)wrap._emoji.style.opacity='1';}
     if(ok){
       wrap._mounted=true;
       if(wrap._emoji)wrap._emoji.style.display='none';
@@ -464,10 +466,26 @@ function mountGiftStickers(gifts,source){
   });
 }
 
-function renderBotGifts(){
+// Ждём, пока на первом экране прогрузятся анимации — чтобы эмодзи не «превращались» в анимацию на глазах
+function _readyVisible(grid,ms){
+  ms=ms||3500;
+  const vh=(window.innerHeight||800)+150;
+  const wraps=[...grid.querySelectorAll('.gift-emoji-wrap')].filter(w=>w.getBoundingClientRect().top<vh);
+  const one=w=>new Promise(res=>{
+    const img=w.querySelector('img.gift-media'),vid=w.querySelector('video.gift-media');
+    if(img){if(img.complete)return res();img.onload=img.onerror=()=>res();return;}
+    if(vid){if(vid.readyState>=2)return res();vid.onloadeddata=vid.onerror=()=>res();return;}
+    if(!w._gift)return res();
+    const t0=Date.now();(function chk(){if(w._mounted||w._failed||Date.now()-t0>ms)return res();setTimeout(chk,50);})();
+  });
+  return Promise.race([Promise.all(wraps.map(one)),new Promise(r=>setTimeout(r,ms))]);
+}
+async function renderBotGifts(){
   const inner=document.getElementById('bot-gifts-inner');
-  if(inner)inner.innerHTML=`<div class="gift-grid">${shopGifts.map(g=>giftCard(g,'bot')).join('')}</div>`;
+  if(inner)inner.innerHTML=`<div class="gift-grid" style="opacity:0;transition:opacity .25s">${shopGifts.map(g=>giftCard(g,'bot')).join('')}</div>`;
   mountGiftStickers(shopGifts,'bot');
+  const grid=inner&&inner.querySelector('.gift-grid');
+  if(grid){await _readyVisible(grid);grid.style.opacity='1';}
 }
 let nftGallery=[];
 let _gridNftCarousel=null, _modalNftCarousel=null;
@@ -547,8 +565,9 @@ function openBuyModal(gift,source){
     emojiEl.style.display='none';mLottie.style.display='block';
     _modalNftCarousel=mountRealNftCarousel(mLottie,5000,true);
   } else if(gift.sticker_file_id){
+    emojiEl.style.display='none';                       // не показываем эмодзи «до» анимации
     renderGiftSticker(mLottie,gift.sticker_file_id,gift.sticker_is_video,gift.sticker_is_animated).then(ok=>{
-      if(ok){emojiEl.style.display='none';mLottie.style.display='block';}
+      if(ok){mLottie.style.display='block';}else{emojiEl.style.display='';}
     });
   }
   document.getElementById('m-name').textContent=gift.name||gift.emoji;

@@ -530,7 +530,11 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
 .dt.today::before{content:'';position:absolute;inset:-60%;z-index:0;background:conic-gradient(from 0deg,transparent 0 62%,var(--c1) 84%,#fff 90%,transparent 96%);animation:spin 2.4s linear infinite}
 .dt.today::after{content:'';position:absolute;inset:2px;z-index:1;border-radius:13px;background:linear-gradient(180deg,#221507,#120B04)}
 .dt.today .dt-ic img{filter:none;animation:coinHop 1.1s ease-in-out infinite}.dt.today .dt-n{color:var(--c1)}.dt.today .dt-r{color:#FFE9B0;background:rgba(255,190,60,.2)}
-.dt.big .dt-ic{font-size:28px;filter:drop-shadow(0 0 8px rgba(190,110,255,.7))}
+.dt .kicon{font-size:24px;line-height:1;filter:grayscale(1) brightness(.65)}
+.dt.done .kicon,.dt.today .kicon,.dt.big:not(.done):not(.today) .kicon{filter:none}
+.dt.today .kicon{animation:coinHop 1.1s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,201,77,.8))}
+.dt.big .kicon{font-size:28px;filter:drop-shadow(0 0 8px rgba(190,110,255,.7))}
+.dt.big .dt-ic{font-size:28px}
 .dt.big:not(.done):not(.today){opacity:.85;border-color:#463A66;background:linear-gradient(180deg,#1A1428,#0C0912)}
 .dt.big .dt-r{background:rgba(190,110,255,.18);color:#E3C7FF}
 .dt.flip .dt-ic,.dt.flip .dt-r{animation:flipIn .8s cubic-bezier(.2,.9,.3,1)}
@@ -847,8 +851,8 @@ function renderDaily(d,opt){
   tr.innerHTML=R.map((r,i)=>{
     const st=i<done?'done':(i===done&&!d.claimed_today?'today':'');
     const big=(r===bonus&&i===N-1);
-    const ic=big?'🎁':'<img src="textures/coin.webp" alt="">';
-    return `<div class="dt ${st} ${big?'big':''}" data-i="${i}"><div class="dt-n">${i+1}</div><div class="dt-ic">${ic}</div><div class="dt-r">+${r}</div></div>`;
+    const ic='<span class="kicon">🔑</span>';
+    return `<div class="dt ${st} ${big?'big':''}" data-i="${i}"><div class="dt-n">${i+1}</div><div class="dt-ic">${ic}</div><div class="dt-r">+1</div></div>`;
   }).join('');
   // число серии: пока не забрано — показываем текущее и «станет N+1»; после получения число прокручивается
   const numEl=document.getElementById('dly-num');
@@ -871,15 +875,15 @@ function renderDaily(d,opt){
   if(!d.claimed_today){
     const isBonus=(done===N-1);
     btn.className='dly-btn'+(isBonus?' big':'');btn.disabled=false;btn.onclick=claimDailyBtn;
-    btn.innerHTML=isBonus?`<span class="gift">🎁</span><span>Забрать бонус +${d.next_reward} 🪙</span>`:`<span class="gift">🎁</span><span>Забрать +${d.next_reward} 🪙</span>`;
+    btn.innerHTML=isBonus?`<span class="gift">🎁</span><span>Забрать бонус +1 🔑</span>`:`<span class="gift">🎁</span><span>Забрать +1 🔑</span>`;
     sub.innerHTML=d.streak>0
       ?`<span class="warn">Забери до конца дня — осталось <b id="dly-timer">${_hms(_dlyLeft)}</b>, иначе серия сбросится</span>`
       :`Нажми «Забрать» — и серия начнётся с сегодняшнего дня`;
   }else{
     btn.className='dly-btn done';btn.disabled=true;btn.onclick=null;btn.innerHTML=`✅ Награда получена`;
     const left=N-d.cycle_day,tomorrowBonus=(d.cycle_day%N===N-1);
-    sub.innerHTML=`Следующая награда через <b id="dly-timer">${_hms(_dlyLeft)}</b> · <b>+${d.next_reward} 🪙</b>`
-      +(tomorrowBonus?' — <b>бонусный день!</b>':(d.cycle_day<N?` · до бонуса <b>+${bonus} 🪙</b> — ${left} ${_plDays(left)}`:''));
+    sub.innerHTML=`Следующая награда через <b id="dly-timer">${_hms(_dlyLeft)}</b> · <b>+1 🔑</b>`
+      +(tomorrowBonus?' — <b>бонусный день!</b>':(d.cycle_day<N?` · до бонусного дня — ${left} ${_plDays(left)}`:''));
   }
   {const kn=d.keys||0,kc=d.keys_cap||100;document.getElementById('dk-n').textContent=kn;document.getElementById('dk-cap').textContent=kc;
    document.getElementById('dk-bar').style.width=Math.min(100,Math.round(kn/kc*100))+'%';
@@ -894,13 +898,13 @@ function _celebrate(btn,reward,isBonus){
   const fl=document.getElementById('dly-flash');
   fl.animate([{opacity:0},{opacity:1,offset:.18},{opacity:0}],{duration:isBonus?900:650,easing:'ease-out'});
   // «+N» всплывает над кнопкой
-  const p=document.createElement('div');p.className='dly-plus';p.textContent='+'+reward;p.style.left=(cx-18)+'px';p.style.top=(cy-26)+'px';document.body.appendChild(p);
+  const p=document.createElement('div');p.className='dly-plus';p.textContent='+1 🔑';p.style.left=(cx-18)+'px';p.style.top=(cy-26)+'px';document.body.appendChild(p);
   p.animate([{transform:'translateY(0) scale(.5)',opacity:0},{transform:'translateY(-30px) scale(1.25)',opacity:1,offset:.3},{transform:'translateY(-90px) scale(1)',opacity:0}],{duration:1300,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>p.remove();
-  // ливень монет с «гравитацией»
+  // ливень ключей с «гравитацией»
   const n=isBonus?44:26;
   for(let i=0;i<n;i++){
-    const im=document.createElement('img');im.src='textures/coin.webp';im.className='fx';const sz=18+Math.random()*16;
-    im.style.width=im.style.height=sz+'px';im.style.left=(cx-sz/2)+'px';im.style.top=(cy-sz/2)+'px';document.body.appendChild(im);
+    const im=document.createElement('div');im.textContent='🔑';im.className='fx';const sz=18+Math.random()*16;
+    im.style.fontSize=sz+'px';im.style.lineHeight='1';im.style.left=(cx-sz/2)+'px';im.style.top=(cy-sz/2)+'px';document.body.appendChild(im);
     const vx=(Math.random()-.5)*340,vy=-(170+Math.random()*230),T=1.1+Math.random()*.7,g=620,rot=(Math.random()-.5)*900;
     const kf=[];for(let k=0;k<=10;k++){const t=T*k/10;kf.push({transform:`translate(${vx*t}px,${vy*t+.5*g*t*t}px) rotate(${rot*k/10}deg) scale(${1-k*.03})`,opacity:k>8?1-(k-8)/2:1});}
     im.animate(kf,{duration:T*1000,delay:i*14,easing:'linear'}).onfinish=()=>im.remove();
@@ -934,7 +938,7 @@ async function claimDailyBtn(){
       _celebrate(btn,d.reward,isBonus);
       try{const h=Telegram.WebApp.HapticFeedback;h.notificationOccurred('success');if(isBonus)setTimeout(()=>h.impactOccurred('heavy'),160);}catch(e){}
       if(userData){userData.balance=d.balance;updateUI();}
-      toast(`🔥 Серия ${d.streak} ${_plDays(d.streak)} · +${d.reward} 🪙`+(d.key_given?' · +1 🔑':''),'ok');
+      toast(`🔥 Серия ${d.streak} ${_plDays(d.streak)} · ${d.key_given?'+1 🔑':'🔑 уже максимум'}`,'ok');
       renderDaily(d,{rollFrom:before,popIndex:d.cycle_day-1});
     }else renderDaily(d);
   }catch(e){btn.disabled=false;}
