@@ -291,7 +291,7 @@ async function TL_prefetchShop(){
     var st=document.createElement('style');
     st.id='tl-sky-style';
     st.textContent='html,body{background:transparent!important}'+
-      '#tl-sky-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#6FAADA url(textures/sky.svg) center top/cover no-repeat}';
+      '#tl-sky-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#0A0A0A url(textures/sky.svg) center top/cover no-repeat}';
     document.head.appendChild(st);                 // в конец head — перекрывает старые стили страниц
     var d=document.createElement('div');d.id='tl-sky-bg';
     document.body.insertBefore(d,document.body.firstChild);
