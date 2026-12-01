@@ -574,6 +574,121 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
 .nav-btn{position:relative}
 .nav-btn.has-dot::after{content:'';position:absolute;top:4px;left:calc(50% + 8px);width:11px;height:11px;border-radius:50%;background:#FF4D4D;border:2px solid #0A0A0A;box-shadow:0 0 10px rgba(255,77,77,.8);animation:navDot 1.4s ease-in-out infinite;z-index:3}
 @keyframes navDot{50%{transform:scale(1.25)}}
+
+/* ═══════════════════════════════════════════════
+   v23 · ИНФО и ПРОФИЛЬ — обновлённый вид
+   ═══════════════════════════════════════════════ */
+/* ── ИНФО: шапка ── */
+#page-home .hero{position:relative;gap:16px;padding:calc(20px + env(safe-area-inset-top,0px)) 2px 18px}
+#page-home .hero::before{content:'';position:absolute;left:-30px;top:-10px;width:230px;height:150px;background:radial-gradient(closest-side,rgba(255,201,77,.22),transparent);pointer-events:none;animation:heroGlow 4s ease-in-out infinite}
+@keyframes heroGlow{0%,100%{opacity:.6}50%{opacity:1}}
+#page-home .hero-logo{position:relative;width:68px;height:68px;border-radius:22px;border:none;
+  background:linear-gradient(#0E0E0E,#0E0E0E) padding-box,conic-gradient(from 200deg,#FFC94D,#FF5C7A,#B98CFF,#5CB8FF,#FFC94D) border-box;border:2px solid transparent;
+  box-shadow:0 8px 26px rgba(255,201,77,.22);animation:logoFloat 5s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#page-home .hero-logo img{width:46px;height:46px}
+#page-home .hero h1{font-size:40px;line-height:1;background:linear-gradient(90deg,#fff,#FFE9A8 60%,#FFC94D);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#page-home .hero p{margin-top:6px;color:#C4C4C4}
+
+/* ── ИНФО: карточки ── */
+#page-home .about-card{border:1px solid rgba(255,255,255,.12);border-radius:24px;box-shadow:0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(22,22,22,.96),rgba(10,10,10,.96))}
+#page-home .about-card-head{display:flex;align-items:center;gap:8px;padding:14px 18px;background:none;color:#B8B8B8}
+#page-home .about-card-head::before{content:'';width:6px;height:6px;border-radius:50%;background:#FFC94D;box-shadow:0 0 10px #FFC94D}
+#page-home .about-links{padding:16px 16px 14px}
+#page-home .about-links p{margin:0 0 14px;padding:12px 14px;font-size:13.5px;line-height:1.6;border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,201,77,.10),rgba(255,201,77,.02));border:1px solid rgba(255,201,77,.22)}
+#page-home .about-link{position:relative;gap:14px;padding:13px 14px;margin-bottom:10px;border-radius:18px;overflow:hidden;transition:transform .15s,opacity .15s}
+#page-home .about-link:active{transform:scale(.98);opacity:.85}
+#page-home .about-link::after{content:'↗';margin-left:auto;font-size:16px;font-weight:800;color:rgba(255,255,255,.45);flex-shrink:0}
+#page-home .about-link.cyan{--lc:0,190,235;background:linear-gradient(120deg,rgba(0,190,235,.16),rgba(0,190,235,.03));border-color:rgba(0,190,235,.34)}
+#page-home .about-link.purple{--lc:160,110,255;background:linear-gradient(120deg,rgba(160,110,255,.16),rgba(160,110,255,.03));border-color:rgba(160,110,255,.34)}
+#page-home .about-link.green{--lc:40,200,120;background:linear-gradient(120deg,rgba(40,200,120,.16),rgba(40,200,120,.03));border-color:rgba(40,200,120,.34)}
+#page-home .about-link-icon{width:44px;height:44px;border-radius:14px;background:rgba(var(--lc),.18);border:1px solid rgba(var(--lc),.4)}
+#page-home .about-link-icon .emo{width:32px;height:32px}
+#page-home .about-link-title{font-size:15px;margin-bottom:3px}
+#page-home .about-link-sub{font-size:11.5px}
+
+/* ── ИНФО: команда и правила ── */
+#page-home .about-person{--ac:255,255,255;border-top:1px solid rgba(255,255,255,.06);transition:background .15s}
+#page-home .about-person:active{background:rgba(255,255,255,.04)}
+#page-home .ap-head{gap:13px;padding:12px 16px}
+#page-home .ap-icon{width:44px;height:44px;border-radius:14px;background:rgba(var(--ac),.13);border:1px solid rgba(var(--ac),.30)}
+#page-home .ap-icon .emo{width:32px;height:32px}
+#page-home .ap-title{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+#page-home .ap-sub{font-size:11.5px;font-weight:700;color:rgba(var(--ac),.95);letter-spacing:.2px}
+#page-home .ap-arr{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.06);font-size:17px}
+#page-home .ap-arr.open{background:rgba(var(--ac),.2);color:rgb(var(--ac))}
+#page-home .ap-content{margin:0 14px 0 14px;padding-left:16px;padding-right:12px;border-left:2px solid rgba(var(--ac),.5);border-radius:2px;color:#C2C2C2}
+#page-home .ap-content.open{margin-bottom:12px;padding:6px 12px 8px 16px}
+#page-home .ap-content a{color:#7FB5FF}
+#page-home .about-person[onclick*="'owner'"]{--ac:255,201,77}
+#page-home .about-person[onclick*="'dev'"]{--ac:80,200,255}
+#page-home .about-person[onclick*="'tech'"]{--ac:74,222,128}
+#page-home .about-person[onclick*="'sponsor'"]{--ac:185,140,255}
+#page-home .about-person[onclick*="r-roulette"]{--ac:255,84,112}
+#page-home .about-person[onclick*="r-mines"]{--ac:80,150,255}
+#page-home .about-person[onclick*="r-tower"]{--ac:170,110,255}
+#page-home .about-person[onclick*="r-gta"]{--ac:255,150,60}
+#page-home .about-person[onclick*="r-blackjack"]{--ac:60,200,120}
+#page-home .about-person[onclick*="r-plinko"]{--ac:225,100,255}
+
+/* ── ПРОФИЛЬ: карточка игрока ── */
+#page-inventory .profile-top-card{position:relative;overflow:hidden;padding:26px 18px 18px;border-radius:28px;border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,rgba(24,24,24,.97),rgba(10,10,10,.97));box-shadow:0 14px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+#page-inventory .pt-aura{position:absolute;left:50%;top:-70px;width:340px;height:260px;margin-left:-170px;background:radial-gradient(closest-side,rgba(255,201,77,.20),rgba(185,140,255,.10) 55%,transparent);pointer-events:none}
+#page-inventory .prof-avatar-wrap{position:relative;width:104px;height:104px;margin:0 auto 12px;z-index:1}
+#page-inventory .prof-avatar-wrap::before{content:'';position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,#FFC94D,#FF5C7A,#B98CFF,#5CB8FF,#FFC94D);animation:avSpin 8s linear infinite}
+@keyframes avSpin{to{transform:rotate(360deg)}}
+#page-inventory .prof-avatar{position:relative;width:104px;height:104px;margin:0;border:4px solid #0B0B0B;box-shadow:none;font-size:42px}
+#page-inventory .prof-lvl-badge{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:2;padding:4px 12px;border-radius:99px;white-space:nowrap;
+  font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;letter-spacing:.8px;color:#1A1200;background:linear-gradient(180deg,#FFE27A,#FFB02E);box-shadow:0 4px 14px rgba(255,176,46,.45),0 0 0 3px #0B0B0B}
+#page-inventory .prof-lvl-badge b{font-size:13px;font-weight:900}
+#page-inventory .prof-name{margin-top:14px;font-size:28px;font-weight:900}
+#page-inventory .prof-username{display:inline-block;margin-top:5px;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#C4C4C4}
+#page-inventory .prof-username:empty{display:none}
+#page-inventory .prof-bal-row{position:relative;z-index:1;margin:18px 0 12px;padding:14px 14px 14px 16px;border-radius:20px;border:1px solid rgba(255,201,77,.35);
+  background:linear-gradient(120deg,rgba(255,201,77,.14),rgba(255,201,77,.03))}
+#page-inventory .prof-bal-row{text-align:left}
+#page-inventory .prof-bal-lbl{margin-bottom:3px;color:rgba(255,201,77,.75)}
+#page-inventory .prof-bal-val{display:flex;align-items:center;gap:7px;font-size:28px;line-height:1.05;text-shadow:0 0 18px rgba(255,201,77,.35)}
+#page-inventory .prof-bal-val img{flex-shrink:0}
+#page-inventory .prof-topup-btn{padding:11px 14px;border-radius:14px;font-size:13px;letter-spacing:.4px;white-space:nowrap}
+#page-inventory .prof-xp-card{position:relative;z-index:1;margin:0;padding:2px 2px 0;border:none;border-radius:0;background:none}
+#page-inventory .prof-xp-header{margin-bottom:8px}
+#page-inventory .prof-xp-pct{font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;color:#FFB02E}
+#page-inventory .prof-xp-track{height:10px;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+#page-inventory .prof-xp-fill{position:relative;border-radius:99px;background:linear-gradient(90deg,#FF7A1A,#FFC94D)}
+#page-inventory .prof-xp-fill::after{content:'';position:absolute;top:0;bottom:0;width:40px;left:-50px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:xpShine 2.8s ease-in-out infinite}
+@keyframes xpShine{0%,40%{left:-50px}100%{left:110%}}
+#page-inventory .prof-xp-sub{margin-top:7px}
+#page-inventory .prof-xp-sub b{color:#F2F2F2;font-weight:900}
+
+/* ── ПРОФИЛЬ: статистика ── */
+#page-inventory .prof-stats-row{gap:10px;margin-bottom:10px}
+#page-inventory .prof-stat{padding:12px 6px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,rgba(22,22,22,.96),rgba(10,10,10,.96))}
+#page-inventory .prof-stat-ic{font-size:18px;line-height:1;margin-bottom:6px}
+#page-inventory .prof-stat-val{font-size:17px}
+#page-inventory .prof-stat:nth-child(1) .prof-stat-val{color:#8FD0FF}
+#page-inventory .prof-stat:nth-child(2) .prof-stat-val{color:#7CE9A5}
+#page-inventory .prof-stat:nth-child(3) .prof-stat-val{color:#FFC94D}
+#page-inventory .prof-wr-card{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,rgba(22,22,22,.96),rgba(10,10,10,.96))}
+#page-inventory .prof-wr-lbl{font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#9B9B9B}
+#page-inventory .prof-wr-track{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+#page-inventory .prof-wr-track i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#34D27B,#8DF5B5);transition:width .8s cubic-bezier(.2,.9,.3,1)}
+#page-inventory .prof-wr-val{font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;color:#8DF5B5;min-width:42px;text-align:right}
+
+/* ── ПРОФИЛЬ: меню и кнопка ── */
+#page-inventory .prof-menu-card{border-radius:24px;border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,rgba(22,22,22,.96),rgba(10,10,10,.96));box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#page-inventory .prof-menu-row{gap:14px;padding:13px 16px}
+#page-inventory .prof-menu-icon{width:42px;height:42px;border-radius:14px;font-size:20px;box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+#page-inventory .prof-menu-label{font-size:15px}
+#page-inventory .prof-menu-right{padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.07);font-size:12px;color:#D0D0D0}
+#page-inventory .prof-menu-right:empty{display:none}
+#page-inventory .prof-menu-arr{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.06);font-size:16px}
+#page-inventory .prof-invite-btn{position:relative;overflow:hidden;padding:17px;border:none;border-radius:20px;color:#fff;font-size:18px;font-weight:900;letter-spacing:.6px;
+  background:linear-gradient(135deg,#7A3CFF,#2F80ED);box-shadow:0 10px 28px rgba(80,90,255,.38),inset 0 1px 0 rgba(255,255,255,.3)!important}
+#page-inventory .prof-invite-btn::before{content:'';position:absolute;top:-10%;bottom:-10%;width:50px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:sweep 3.4s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-90px}100%{left:130%}}
 </style>
 <link rel="preload" as="image" href="assets/textures/logo.webp">
 <script src="coin.js" defer></script>
@@ -598,13 +713,13 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
         <a href="https://t.me/Smishekchannel" target="_blank" class="about-link purple"><span class="about-link-icon"><img class="emo" src="assets/emoji/channel.webp" alt="" draggable="false" onerror="emoFallback(this,'✨')"></span><div><div class="about-link-title">Интересный канал</div><div class="about-link-sub">@Smishekchannel — все проекты владельца</div></div></a>
         <a href="https://t.me/Supp0rt_R0bot" target="_blank" class="about-link green"><span class="about-link-icon"><img class="emo" src="assets/emoji/support.webp" alt="" draggable="false" onerror="emoFallback(this,'🛟')"></span><div><div class="about-link-title">Поддержка</div><div class="about-link-sub">@Supp0rt_R0bot — нашли баг? пишите!</div></div></a>
       </div>
-      <div class="about-person" onclick="togglePerson('owner')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/owner.webp" alt="" draggable="false" onerror="emoFallback(this,'👑')"></span><div class="ap-title">Владелец проекта</div><span class="ap-arr" id="arr-owner">›</span></div></div>
+      <div class="about-person" onclick="togglePerson('owner')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/owner.webp" alt="" draggable="false" onerror="emoFallback(this,'👑')"></span><div class="ap-title">Владелец проекта<span class="ap-sub">Smishek</span></div><span class="ap-arr" id="arr-owner">›</span></div></div>
       <div class="ap-content" id="cnt-owner"><p>Привет! Я <b>Smishek</b> — владелец TOPLUCK. Все мои проекты: <a href="https://t.me/smishik_bio" target="_blank">@smishik_bio</a>.</p><p>💬 Связь: <a href="https://t.me/Smishek" target="_blank">@Smishek</a></p></div>
-      <div class="about-person" onclick="togglePerson('dev')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/developer.webp" alt="" draggable="false" onerror="emoFallback(this,'🧑‍💻')"></span><div class="ap-title">Разработчик бота</div><span class="ap-arr" id="arr-dev">›</span></div></div>
+      <div class="about-person" onclick="togglePerson('dev')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/developer.webp" alt="" draggable="false" onerror="emoFallback(this,'🧑‍💻')"></span><div class="ap-title">Разработчик бота<span class="ap-sub">Артем</span></div><span class="ap-arr" id="arr-dev">›</span></div></div>
       <div class="ap-content" id="cnt-dev"><p>Привет! Я <b>Артем</b> — разработчик этого бота.</p><p>Мои проекты: <a href="https://t.me/PythonPr0gramist" target="_blank">@PythonPr0gramist</a></p><p>💬 <a href="https://t.me/ArtemKirss" target="_blank">@ArtemKirss</a></p></div>
-      <div class="about-person" onclick="togglePerson('tech')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/tech.webp" alt="" draggable="false" onerror="emoFallback(this,'🏗')"></span><div class="ap-title">Технарь</div><span class="ap-arr" id="arr-tech">›</span></div></div>
+      <div class="about-person" onclick="togglePerson('tech')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/tech.webp" alt="" draggable="false" onerror="emoFallback(this,'🏗')"></span><div class="ap-title">Технарь<span class="ap-sub">Никита</span></div><span class="ap-arr" id="arr-tech">›</span></div></div>
       <div class="ap-content" id="cnt-tech"><p>Привет! Я — <b>Никита</b>. Занимаюсь настройкой серверов TOPLUCK.</p><p>🌐 <a href="https://t.me/Depression_Off1cial" target="_blank">@Depression_Off1cial</a></p></div>
-      <div class="about-person" style="border-bottom:none" onclick="togglePerson('sponsor')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/sponsor.webp" alt="" draggable="false" onerror="emoFallback(this,'💎')"></span><div class="ap-title">Спонсор</div><span class="ap-arr" id="arr-sponsor">›</span></div></div>
+      <div class="about-person" style="border-bottom:none" onclick="togglePerson('sponsor')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/sponsor.webp" alt="" draggable="false" onerror="emoFallback(this,'💎')"></span><div class="ap-title">Спонсор<span class="ap-sub">Дмитрий Бек</span></div><span class="ap-arr" id="arr-sponsor">›</span></div></div>
       <div class="ap-content" id="cnt-sponsor" style="border-bottom:none"><p>Огромная благодарность нашему спонсору — <b>Дмитрий Бек</b> 🙏</p></div>
     </div>
     <div class="about-card" style="margin-bottom:0">
@@ -654,24 +769,29 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
 <div class="page" id="page-inventory">
   <div class="profile-wrap">
     <div class="profile-top-card">
-      <div class="prof-avatar" id="prof-avatar">?</div>
+      <div class="pt-aura"></div>
+      <div class="prof-avatar-wrap">
+        <div class="prof-avatar" id="prof-avatar">?</div>
+        <div class="prof-lvl-badge">УР. <b id="prof-level">0</b></div>
+      </div>
       <div class="prof-name" id="prof-name">—</div>
       <div class="prof-username" id="prof-uname"></div>
-    </div>
-    <div class="prof-bal-row">
-      <div><div class="prof-bal-lbl">Баланс</div><div class="prof-bal-val"><img src="assets/textures/coin.webp" width="18" height="18" alt="" style="vertical-align:middle;margin-right:2px"> <span id="prof-bal">—</span></div></div>
-      <button class="prof-topup-btn" onclick="openTopup()">+ ПОПОЛНИТЬ</button>
-    </div>
-    <div class="prof-xp-card">
-      <div class="prof-xp-header"><span class="prof-xp-label">// УРОВЕНЬ</span><span class="prof-xp-level" id="prof-level">0</span></div>
-      <div class="prof-xp-track"><div class="prof-xp-fill" id="prof-xp-bar"></div></div>
-      <div class="prof-xp-sub"><span>XP: <span id="prof-xp">0</span></span><span>до ур. <span id="prof-xp-next">100</span></span></div>
+      <div class="prof-bal-row">
+        <div><div class="prof-bal-lbl">Баланс</div><div class="prof-bal-val"><img src="assets/textures/coin.webp" width="22" height="22" alt=""> <span id="prof-bal">—</span></div></div>
+        <button class="prof-topup-btn" onclick="openTopup()">+ ПОПОЛНИТЬ</button>
+      </div>
+      <div class="prof-xp-card">
+        <div class="prof-xp-header"><span class="prof-xp-label">// ПРОГРЕСС УРОВНЯ</span><span class="prof-xp-pct" id="prof-xp-pct">0%</span></div>
+        <div class="prof-xp-track"><div class="prof-xp-fill" id="prof-xp-bar"></div></div>
+        <div class="prof-xp-sub"><span><b id="prof-xp">0</b> XP</span><span>цель <b id="prof-xp-next">100</b> XP</span></div>
+      </div>
     </div>
     <div class="prof-stats-row">
-      <div class="prof-stat"><div class="prof-stat-val" id="prof-spins">—</div><div class="prof-stat-lbl">Игр</div></div>
-      <div class="prof-stat"><div class="prof-stat-val" id="prof-wins">—</div><div class="prof-stat-lbl">Побед</div></div>
-      <div class="prof-stat"><div class="prof-stat-val" id="prof-won">—</div><div class="prof-stat-lbl">Выиграно</div></div>
+      <div class="prof-stat"><div class="prof-stat-ic">🎮</div><div class="prof-stat-val" id="prof-spins">—</div><div class="prof-stat-lbl">Игр</div></div>
+      <div class="prof-stat"><div class="prof-stat-ic">🏆</div><div class="prof-stat-val" id="prof-wins">—</div><div class="prof-stat-lbl">Побед</div></div>
+      <div class="prof-stat"><div class="prof-stat-ic">💰</div><div class="prof-stat-val" id="prof-won">—</div><div class="prof-stat-lbl">Выиграно</div></div>
     </div>
+    <div class="prof-wr-card"><span class="prof-wr-lbl">Винрейт</span><div class="prof-wr-track"><i id="prof-wr-bar"></i></div><b class="prof-wr-val" id="prof-wr">0%</b></div>
     <div class="daily-card" id="daily-card">
       <div class="dly-flash" id="dly-flash"></div>
       <div class="dly-head">
@@ -958,6 +1078,7 @@ function updateUI(){
   _s('prof-name',userData.first_name||FIRST_NAME||'Игрок');
   _s('prof-uname',(userData.username||USERNAME)?'@'+(userData.username||USERNAME):'');
   _s('prof-bal',bal);_s('prof-spins',userData.spins??0);_s('prof-wins',userData.wins??0);_s('prof-won',userData.total_won??0);
+  {const sp=+userData.spins||0,wn=+userData.wins||0,wr=sp>0?Math.round(wn/sp*100):0;_s('prof-wr',wr+'%');const wb=document.getElementById('prof-wr-bar');if(wb)wb.style.width=Math.min(100,wr)+'%';}
   _s('r-bal',bal);_s('shop-bal',bal);
   updateLevelUI(userData.xp||0,userData.level||0);
 }
@@ -1069,7 +1190,8 @@ function updateLevelUI(xp,level){
   const nextXp=xpForLevel(level+1);_s('prof-xp-next',nextXp);
   const prevXp=xpForLevel(level);
   const pct=nextXp>prevXp?Math.round((xp-prevXp)/(nextXp-prevXp)*100):100;
-  const bar=document.getElementById('prof-xp-bar');if(bar)bar.style.width=Math.min(100,pct)+'%';
+  const bar=document.getElementById('prof-xp-bar');if(bar)bar.style.width=Math.max(0,Math.min(100,pct))+'%';
+  _s('prof-xp-pct',Math.max(0,Math.min(100,pct))+'%');
 }
 
 let _tasksCache=null;
