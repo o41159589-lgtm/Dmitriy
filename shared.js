@@ -284,17 +284,21 @@ async function TL_prefetchShop(){
 })();
 
 
-/* ── Общий фон: textures/sky.svg на всех страницах ── */
+/* ── Общий фон: assets/textures/sky.svg на всех страницах ── */
 (function(){
   function apply(){
     if(document.getElementById('tl-sky-bg')||/admin/i.test(location.pathname))return;
     var st=document.createElement('style');
     st.id='tl-sky-style';
     st.textContent='html,body{background:transparent!important}'+
-      '#tl-sky-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#0A0A0A url(textures/sky.svg) center top/cover no-repeat}';
+      '#tl-sky-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#0A0A0A url(assets/textures/sky.svg) center top/cover no-repeat}';
     document.head.appendChild(st);                 // в конец head — перекрывает старые стили страниц
     var d=document.createElement('div');d.id='tl-sky-bg';
     document.body.insertBefore(d,document.body.firstChild);
   }
   if(document.body)apply();else document.addEventListener('DOMContentLoaded',apply);
 })();
+
+
+/* Запасной вариант для эмодзи-картинок: если файл не загрузился — показываем обычный эмодзи */
+function emoFallback(img,ch){try{var sp=document.createElement("span");sp.textContent=ch;img.replaceWith(sp);}catch(e){}}

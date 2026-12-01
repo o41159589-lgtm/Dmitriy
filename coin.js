@@ -1,6 +1,6 @@
-// Новая монета: заменяет эмодзи 🪙 на картинку textures/coin.webp везде (и в динамически создаваемом тексте).
+// Новая монета: заменяет эмодзи 🪙 на картинку assets/textures/coin.webp везде (и в динамически создаваемом тексте).
 (function(){
-  const SRC='textures/coin.webp',COIN='\u{1FA99}';
+  const SRC='assets/textures/coin.webp',COIN='\u{1FA99}';
   const st=document.createElement('style');
   st.textContent='.coin-emoji{display:inline-block;width:1.1em;height:1.1em;vertical-align:-0.22em;margin:0 .05em;object-fit:contain;-webkit-user-drag:none;user-select:none}';
   (document.head||document.documentElement).appendChild(st);

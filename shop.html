@@ -136,7 +136,7 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
   <div class="shop-header">
     <div class="shop-title">МАГАЗИН</div>
     <div style="display:flex;align-items:center;gap:8px">
-      <div class="shop-bal"><img src="textures/coin.webp" width="16" height="16" alt="" style="vertical-align:middle;margin-right:1px"> <span id="shop-bal">—</span></div>
+      <div class="shop-bal"><img src="assets/textures/coin.webp" width="16" height="16" alt="" style="vertical-align:middle;margin-right:1px"> <span id="shop-bal">—</span></div>
       <button onclick="openTopup()" style="background:linear-gradient(135deg,#2F80ED,#1F5FD0);border:none;border-radius:10px;color:#fff;padding:7px 14px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(40,80,200,0.25)">+ ПОПОЛНИТЬ</button>
     </div>
   </div>
@@ -171,7 +171,7 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
       <div class="mg-icon" id="m-icon"><span id="m-icon-emoji">🎁</span><div id="m-lottie" class="gift-lottie" style="inset:0"></div></div>
       <div>
         <div class="mg-name" id="m-name">—</div>
-        <div class="mg-price"><img src="textures/coin.webp" width="16" height="16" alt="" style="vertical-align:middle;margin-right:1px"> <span id="m-price">—</span> монет</div>
+        <div class="mg-price"><img src="assets/textures/coin.webp" width="16" height="16" alt="" style="vertical-align:middle;margin-right:1px"> <span id="m-price">—</span> монет</div>
       </div>
     </div>
     <div class="form-group">
@@ -208,10 +208,10 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
     <div class="mt">💳 ПОПОЛНЕНИЕ</div>
     <p style="color:var(--muted2);font-size:13px;text-align:center;margin-bottom:14px">1 ⭐ = 10 монет</p>
     <div class="ta-grid">
-      <div class="ta sel" onclick="selAmt(this,50)"><div class="ta-c">50 ⭐</div><div class="ta-s">= 500 <img src="textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
-      <div class="ta" onclick="selAmt(this,100)"><div class="ta-c">100 ⭐</div><div class="ta-s">= 1 000 <img src="textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
-      <div class="ta" onclick="selAmt(this,250)"><div class="ta-c">250 ⭐</div><div class="ta-s">= 2 500 <img src="textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
-      <div class="ta" onclick="selAmt(this,500)"><div class="ta-c">500 ⭐</div><div class="ta-s">= 5 000 <img src="textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
+      <div class="ta sel" onclick="selAmt(this,50)"><div class="ta-c">50 ⭐</div><div class="ta-s">= 500 <img src="assets/textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
+      <div class="ta" onclick="selAmt(this,100)"><div class="ta-c">100 ⭐</div><div class="ta-s">= 1 000 <img src="assets/textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
+      <div class="ta" onclick="selAmt(this,250)"><div class="ta-c">250 ⭐</div><div class="ta-s">= 2 500 <img src="assets/textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
+      <div class="ta" onclick="selAmt(this,500)"><div class="ta-c">500 ⭐</div><div class="ta-s">= 5 000 <img src="assets/textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle"></div></div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
       <span style="color:var(--muted2);font-size:13px;white-space:nowrap">Или введите:</span>
@@ -416,7 +416,7 @@ function giftCard(gift,source){
   return `<div class="${cls}" onclick="openBuyModal(${gd},'${source}')">
     <div class="gift-emoji-wrap" id="gw-${source}-${gift.id}">${giftMediaHTML(gift)||`<span class="gift-emoji"${gift.sticker_file_id?' style="opacity:0"':''}>${emoji}</span>`}</div>
     <div class="gift-name">${gift.name||'Подарок'}</div>
-    <div class="gift-price"><img src="textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle;margin-right:2px"> ${displayCost} монет</div>
+    <div class="gift-price"><img src="assets/textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle;margin-right:2px"> ${displayCost} монет</div>
     ${remaining}
     <button class="gift-buy-btn">КУПИТЬ</button>
   </div>`;
@@ -510,7 +510,7 @@ function renderOwnerGifts(){
       </div>
     </div>
     <div class="gift-name">Рандомный НФТ</div>
-    <div class="gift-price"><img src="textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle;margin-right:2px"> 4000 монет</div>
+    <div class="gift-price"><img src="assets/textures/coin.webp" width="14" height="14" alt="" style="vertical-align:middle;margin-right:2px"> 4000 монет</div>
     <button class="gift-buy-btn">КУПИТЬ</button>
   </div>`;
   g.innerHTML=nftCardHtml+shopGifts.map(gift=>giftCard(gift,'owner')).join('');

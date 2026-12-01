@@ -77,7 +77,7 @@ html,body{background:linear-gradient(175deg,#000000 0%,#050505 28%,#0A0A0A 55%,#
 <div class="topbar">
   <button class="fp-back" onclick="location.href='main.html?tab=games'">‹</button>
   <div class="fp-title">Ракета</div>
-  <div class="bal-chip"><img src="textures/coin.webp" width="20" height="20" alt="" style="vertical-align:middle;margin-right:2px"> <span id="r-bal">—</span></div>
+  <div class="bal-chip"><img src="assets/textures/coin.webp" width="20" height="20" alt="" style="vertical-align:middle;margin-right:2px"> <span id="r-bal">—</span></div>
 </div>
 
 <div class="page">
@@ -85,7 +85,7 @@ html,body{background:linear-gradient(175deg,#000000 0%,#050505 28%,#0A0A0A 55%,#
     <div id="stars"></div>
     <canvas id="cv"></canvas>
     <div class="mult"><div class="mult-val" id="mv">1.00×</div><div class="mult-status" id="ms">ОЖИДАНИЕ</div></div>
-    <div id="rocket" class="idle"><img id="rk-img" src="rocket_stickers/s1.webp" width="64" height="64" alt="" draggable="false"></div>
+    <div id="rocket" class="idle"><img id="rk-img" src="assets/emoji/rocket/s1.webp" width="64" height="64" alt="" draggable="false"></div>
     <div id="boom"><i></i><i></i><b>💥</b></div>
   </div>
 
@@ -117,9 +117,9 @@ let RATE=0.15, startTime=0, animFrame=null, pollTimer=null, autoMult=0;
 let flying=false, crashKnown=null, cashedMult=null;
 // ── Стикеры ракеты: первый раунд всегда s1, дальше случайные (без повтора подряд). Следующий подгружаем заранее ──
 const RK_COUNT=9;let rkCur=1,rkNext=0,rkRounds=0;
-function rkPickNext(){let n;do{n=1+Math.floor(Math.random()*RK_COUNT);}while(n===rkCur&&RK_COUNT>1);rkNext=n;const im=new Image();im.src='rocket_stickers/s'+n+'.webp';}
+function rkPickNext(){let n;do{n=1+Math.floor(Math.random()*RK_COUNT);}while(n===rkCur&&RK_COUNT>1);rkNext=n;const im=new Image();im.src='assets/emoji/rocket/s'+n+'.webp';}
 function rkSwap(){
-  if(rkRounds>0&&rkNext){rkCur=rkNext;$('rk-img').src='rocket_stickers/s'+rkCur+'.webp';}
+  if(rkRounds>0&&rkNext){rkCur=rkNext;$('rk-img').src='assets/emoji/rocket/s'+rkCur+'.webp';}
   rkRounds++;rkPickNext();
 }   // после кешаута ракета летит дальше до настоящего крэша
 let hist=[], lastAngle=63, curMult=1, curT=0;

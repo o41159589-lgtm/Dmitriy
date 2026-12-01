@@ -143,7 +143,7 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--fu);min-heigh
   <span class="fp-title">КЕЙСЫ</span>
   <div class="chips">
     <div class="chip key">🔑 <span id="r-keys">—</span></div>
-    <div class="chip coin"><img src="textures/coin.webp" width="16" height="16" alt=""> <span id="r-bal">—</span></div>
+    <div class="chip coin"><img src="assets/textures/coin.webp" width="16" height="16" alt=""> <span id="r-bal">—</span></div>
   </div>
 </div>
 
@@ -174,7 +174,7 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--fu);min-heigh
   <div class="res-card">
     <div class="res-ico" id="res-ico">🎁</div>
     <div class="res-title" id="res-title"></div>
-    <div class="res-total"><img src="textures/coin.webp" alt=""><span id="res-total">0</span></div>
+    <div class="res-total"><img src="assets/textures/coin.webp" alt=""><span id="res-total">0</span></div>
     <div class="res-net" id="res-net"></div>
     <div class="res-list" id="res-list"></div>
     <button class="res-close" onclick="closeRes()">Закрыть</button>
@@ -189,7 +189,7 @@ TL_startBanPoll(UID);
 if(tg?.BackButton){tg.BackButton.show();tg.BackButton.onClick(goBack);}
 
 let INFO=null,cur=null,qty=1,busy=false,view='list';
-const COIN='<img src="textures/coin.webp" alt="">';
+const COIN='<img src="assets/textures/coin.webp" alt="">';
 const ACC={streak:'255,201,77',coins:'185,140,255'};
 const $=id=>document.getElementById(id);
 
@@ -229,7 +229,7 @@ function rarity(v,ref){
 }
 function pzHTML(v,ref,cls='',extra='',style=''){
   const rc=rarity(v,ref);
-  const inner=v===0?`<div class="pe">💨</div><div class="pl">ПУСТО</div>`:`<img src="textures/coin.webp" alt=""><div class="pv">${v}</div>`;
+  const inner=v===0?`<div class="pe">💨</div><div class="pl">ПУСТО</div>`:`<img src="assets/textures/coin.webp" alt=""><div class="pv">${v}</div>`;
   return `<div class="pz ${rc} ${cls}" style="${style}">${inner}${extra}</div>`;
 }
 

@@ -813,8 +813,11 @@ def _media_for(file_id):
             return {"media_url": f"/api/gift_media/{file_id}.{ext}", "media_type": typ}
     return {}
 
-def _tgs_to_webp(data: bytes, out: Path) -> bool:
+def _tgs_to_webp(data: bytes, out: Path, size: int = None, fps: int = None,
+                 max_frames: int = None, quality: int = None) -> bool:
     """Синхронно (вызывается в потоке): TGS -> анимированный WebP."""
+    size = size or GIFT_WEBP_SIZE; fps = fps or GIFT_WEBP_FPS
+    max_frames = max_frames or GIFT_WEBP_MAX_FRAMES; quality = quality or GIFT_WEBP_QUALITY
     global _rlottie_warned
     try:
         import gzip
@@ -829,17 +832,46 @@ def _tgs_to_webp(data: bytes, out: Path) -> bool:
         total = max(1, anim.lottie_animation_get_totalframe())
         src_fps = anim.lottie_animation_get_framerate() or 60
         dur = total / src_fps
-        n = max(2, min(GIFT_WEBP_MAX_FRAMES, round(dur * GIFT_WEBP_FPS)))
+        n = max(2, min(max_frames, round(dur * fps)))
         frames = [anim.render_pillow_frame(frame_num=min(total - 1, int(i * total / n)),
-                                           width=GIFT_WEBP_SIZE, height=GIFT_WEBP_SIZE).convert("RGBA") for i in range(n)]
+                                           width=size, height=size).convert("RGBA") for i in range(n)]
         tmp = out.with_suffix(".tmp")
         frames[0].save(tmp, format="WEBP", save_all=True, append_images=frames[1:], duration=max(20, int(1000 * dur / n)),
-                       loop=0, quality=GIFT_WEBP_QUALITY, method=4, alpha_quality=85)
+                       loop=0, quality=quality, method=4, alpha_quality=85)
         tmp.replace(out)
         return True
     except Exception as e:
         logger.warning(f"tgs->webp failed: {e}")
         return False
+
+# ── Эмодзи интерфейса (assets/emoji): *.tgs -> лёгкий анимированный WebP рядом с исходником ──
+EMOJI_DIR = Path(__file__).parent / "assets" / "emoji"
+EMOJI_WEBP_SIZE, EMOJI_WEBP_FPS, EMOJI_WEBP_MAX_FRAMES, EMOJI_WEBP_QUALITY = 96, 24, 72, 80
+
+def _sync_emoji_blocking() -> int:
+    done = 0
+    for src in sorted(EMOJI_DIR.glob("*.tgs")):
+        out = src.with_suffix(".webp")
+        try:
+            if out.exists() and out.stat().st_mtime >= src.stat().st_mtime:
+                continue
+            if _tgs_to_webp(src.read_bytes(), out, EMOJI_WEBP_SIZE, EMOJI_WEBP_FPS,
+                            EMOJI_WEBP_MAX_FRAMES, EMOJI_WEBP_QUALITY):
+                done += 1
+        except Exception as e:
+            logger.warning(f"emoji {src.name}: {e}")
+    return done
+
+async def sync_emoji_assets(timeout: float = 60.0):
+    """Вызывается при старте до поднятия веба: эмодзи сразу доступны как WebP (на главной нет «мигания»)."""
+    if not EMOJI_DIR.exists(): return
+    try:
+        n = await asyncio.wait_for(asyncio.get_running_loop().run_in_executor(None, _sync_emoji_blocking), timeout)
+        logger.info(f"Эмодзи: сконвертировано {n} анимаций в WebP")
+    except asyncio.TimeoutError:
+        logger.warning("Конвертация эмодзи не уложилась в %.0f с — продолжит работу в фоне", timeout)
+    except Exception as e:
+        logger.warning(f"sync_emoji_assets: {e}")
 
 async def ensure_media(file_id, is_animated, is_video) -> bool:
     if not file_id: return False
@@ -3142,7 +3174,9 @@ async def main():
     except asyncio.TimeoutError:
         logger.error("init_db завис >90с (проверь DB_PATH / диск)")
         raise
-    logger.info("БД готова, поднимаю веб-сервер…")
+    logger.info("БД готова, готовлю эмодзи…")
+    await sync_emoji_assets()
+    logger.info("Поднимаю веб-сервер…")
     await start_web()
     logger.info("Веб-сервер поднят, запускаю фоновые задачи и polling")
     asyncio.create_task(daily_backup())
