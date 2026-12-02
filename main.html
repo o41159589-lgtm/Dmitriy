@@ -689,6 +689,55 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
   background:linear-gradient(135deg,#7A3CFF,#2F80ED);box-shadow:0 10px 28px rgba(80,90,255,.38),inset 0 1px 0 rgba(255,255,255,.3)!important}
 #page-inventory .prof-invite-btn::before{content:'';position:absolute;top:-10%;bottom:-10%;width:50px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:sweep 3.4s ease-in-out infinite}
 @keyframes sweep{0%,55%{left:-90px}100%{left:130%}}
+
+/* ═══ v24 · ещё круче ═══ */
+/* профиль: титул и искры */
+#page-inventory .prof-title{position:relative;z-index:1;display:inline-block;margin:9px 0 0 6px;padding:3px 12px;border-radius:99px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;letter-spacing:.3px;
+  color:rgb(var(--tc,255,255,255));background:rgba(var(--tc,255,255,255),.12);border:1px solid rgba(var(--tc,255,255,255),.38);box-shadow:0 0 14px rgba(var(--tc,255,255,255),.2)}
+#page-inventory .prof-title:empty{display:none}
+#page-inventory .prof-name,#page-inventory .prof-username{position:relative;z-index:1}
+#page-inventory .pt-sp{position:absolute;z-index:0;color:#FFE9A0;text-shadow:0 0 10px currentColor;pointer-events:none;animation:ptTw 3.2s ease-in-out infinite}
+#page-inventory .pt-sp.s1{left:14%;top:12%;font-size:14px}#page-inventory .pt-sp.s2{left:82%;top:9%;font-size:12px;animation-delay:-1s;color:#E3B5FF}
+#page-inventory .pt-sp.s3{left:8%;top:44%;font-size:10px;animation-delay:-2s}#page-inventory .pt-sp.s4{left:90%;top:38%;font-size:15px;animation-delay:-.5s;color:#9FE8FF}
+#page-inventory .pt-sp.s5{left:72%;top:22%;font-size:9px;animation-delay:-1.6s}
+@keyframes ptTw{0%,100%{opacity:0;transform:translateY(6px) scale(.5) rotate(0)}50%{opacity:1;transform:translateY(-6px) scale(1.2) rotate(40deg)}}
+#page-inventory .profile-top-card::after{content:'';position:absolute;inset:0;border-radius:28px;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,201,77,.55),rgba(255,255,255,0) 35%,rgba(185,140,255,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* достижения */
+#page-inventory .prof-ach-card{margin-bottom:12px;padding:14px 14px 12px;border-radius:22px;border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,rgba(22,22,22,.96),rgba(10,10,10,.96))}
+#page-inventory .prof-ach-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:#9B9B9B}
+#page-inventory .prof-ach-head b{font-family:'Nunito',sans-serif;font-size:12px;letter-spacing:.3px;color:#FFC94D}
+#page-inventory .prof-ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#page-inventory .ach{padding:10px 4px 8px;border-radius:16px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);filter:grayscale(.55);opacity:.8}
+#page-inventory .ach.on{filter:none;opacity:1;background:linear-gradient(180deg,rgba(255,201,77,.18),rgba(255,201,77,.04));border-color:rgba(255,201,77,.5);box-shadow:0 0 18px rgba(255,201,77,.16)}
+#page-inventory .ach-i{font-size:24px;line-height:1.1}
+#page-inventory .ach.on .ach-i{animation:achPop 2.6s ease-in-out infinite}
+@keyframes achPop{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-4deg)}}
+#page-inventory .ach-n{margin-top:5px;font-size:11px;font-weight:800;color:#EDEDED}
+#page-inventory .ach-bar{height:4px;margin:6px 8px 4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+#page-inventory .ach-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#B8860B,#FFC94D)}
+#page-inventory .ach-v{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#9B9B9B}
+#page-inventory .ach.on .ach-v{color:#FFC94D;font-weight:700}
+/* инфо: быстрые кнопки */
+#page-home .quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+#page-home .quick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border-radius:20px;border:1px solid rgba(var(--qc),.4);cursor:pointer;text-decoration:none;color:#fff;font-family:'Nunito',sans-serif;
+  background:radial-gradient(100% 90% at 50% 0%,rgba(var(--qc),.30),rgba(var(--qc),.04));box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .15s}
+#page-home .quick:active{transform:scale(.95)}
+#page-home .quick span{font-size:26px;line-height:1;filter:drop-shadow(0 4px 8px rgba(var(--qc),.5))}
+#page-home .quick b{font-size:13px;font-weight:800;letter-spacing:.3px}
+#page-home .q-games{--qc:255,84,112}#page-home .q-cases{--qc:255,201,77}#page-home .q-shop{--qc:90,200,255}
+/* инфо: как это работает */
+#page-home .how-card{margin-bottom:14px}
+#page-home .how-steps{position:relative;padding:6px 16px 14px}
+#page-home .how-steps::before{content:'';position:absolute;left:35px;top:30px;bottom:34px;width:2px;background:linear-gradient(180deg,rgba(255,201,77,.6),rgba(185,140,255,.5));opacity:.6}
+#page-home .how-step{position:relative;display:flex;gap:14px;align-items:flex-start;padding:10px 0}
+#page-home .how-n{flex:0 0 38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;color:#1A1200;
+  background:linear-gradient(180deg,#FFE27A,#FFB02E);box-shadow:0 0 0 4px #0E0E0E,0 6px 16px rgba(255,176,46,.4)}
+#page-home .how-step:nth-child(2) .how-n{background:linear-gradient(180deg,#E3C9FF,#A874FF);color:#1b0a33;box-shadow:0 0 0 4px #0E0E0E,0 6px 16px rgba(168,116,255,.4)}
+#page-home .how-step:nth-child(3) .how-n{background:linear-gradient(180deg,#B5F5D0,#38C97A);color:#04210f;box-shadow:0 0 0 4px #0E0E0E,0 6px 16px rgba(56,201,122,.4)}
+#page-home .how-t{display:flex;flex-direction:column;gap:3px;padding-top:2px}
+#page-home .how-t b{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#fff}
+#page-home .how-t span{font-size:12.5px;line-height:1.45;color:#B4B4B4}
 </style>
 <link rel="preload" as="image" href="assets/textures/logo.webp">
 <script src="coin.js" defer></script>
@@ -704,6 +753,19 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
     <div class="hero">
       <div class="hero-logo"><img src="assets/textures/logo.webp" alt="TopLuck" onerror="this.parentNode.innerHTML='🍀'"></div>
       <div><h1>TOPLUCK</h1><p>Испытай удачу вместе с нами!</p></div>
+    </div>
+    <div class="quick-row">
+      <button class="quick q-games" onclick="showPage('games',document.querySelectorAll('.nav-btn')[2],2)"><span>🎮</span><b>Играть</b></button>
+      <a class="quick q-cases" href="cases.html"><span>🧰</span><b>Кейсы</b></a>
+      <a class="quick q-shop" href="shop.html"><span>🎁</span><b>Магазин</b></a>
+    </div>
+    <div class="about-card how-card">
+      <div class="about-card-head">// КАК ЭТО РАБОТАЕТ</div>
+      <div class="how-steps">
+        <div class="how-step"><div class="how-n">1</div><div class="how-t"><b>Заходи каждый день</b><span>Жми «Забрать» в профиле — каждый день серии даёт 🔑 ключ</span></div></div>
+        <div class="how-step"><div class="how-n">2</div><div class="how-t"><b>Копи ключи</b><span>До 100 ключей. Открывай до 10 кейсов за раз — можно выиграть, а можно и проиграть</span></div></div>
+        <div class="how-step"><div class="how-n">3</div><div class="how-t"><b>Играй и расти</b><span>Рулетка, Mines, Башня, PvP, Блэкджек, Plinko и Ракета — за игры растёт уровень</span></div></div>
+      </div>
     </div>
     <div class="about-card">
       <div class="about-card-head">// О TOPLUCK</div>
@@ -770,12 +832,14 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
   <div class="profile-wrap">
     <div class="profile-top-card">
       <div class="pt-aura"></div>
+      <span class="pt-sp s1">✦</span><span class="pt-sp s2">✧</span><span class="pt-sp s3">✦</span><span class="pt-sp s4">✧</span><span class="pt-sp s5">✦</span>
       <div class="prof-avatar-wrap">
         <div class="prof-avatar" id="prof-avatar">?</div>
         <div class="prof-lvl-badge">УР. <b id="prof-level">0</b></div>
       </div>
       <div class="prof-name" id="prof-name">—</div>
       <div class="prof-username" id="prof-uname"></div>
+      <div class="prof-title" id="prof-title"></div>
       <div class="prof-bal-row">
         <div><div class="prof-bal-lbl">Баланс</div><div class="prof-bal-val"><img src="assets/textures/coin.webp" width="22" height="22" alt=""> <span id="prof-bal">—</span></div></div>
         <button class="prof-topup-btn" onclick="openTopup()">+ ПОПОЛНИТЬ</button>
@@ -792,7 +856,8 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
       <div class="prof-stat"><div class="prof-stat-ic">💰</div><div class="prof-stat-val" id="prof-won">—</div><div class="prof-stat-lbl">Выиграно</div></div>
     </div>
     <div class="prof-wr-card"><span class="prof-wr-lbl">Винрейт</span><div class="prof-wr-track"><i id="prof-wr-bar"></i></div><b class="prof-wr-val" id="prof-wr">0%</b></div>
-    <div class="daily-card" id="daily-card">
+    <div class="prof-ach-card"><div class="prof-ach-head"><span>// ДОСТИЖЕНИЯ</span><b id="prof-ach-cnt">0/6</b></div><div class="prof-ach-grid" id="prof-ach"></div></div>
+        <div class="daily-card" id="daily-card">
       <div class="dly-flash" id="dly-flash"></div>
       <div class="dly-head">
         <div class="dly-fire">
@@ -966,7 +1031,7 @@ function _hms(s){s=Math.max(0,s|0);const h=String(Math.floor(s/3600)).padStart(2
 function renderDaily(d,opt){
   const tr=document.getElementById('dly-track');if(!tr||!d)return;
   opt=opt||{};
-  const R=d.rewards||[1,1,1,1,1,1,5],N=R.length,bonus=Math.max(...R);
+  const R=d.rewards||[0,0,0,0,0,0,0],N=R.length;
   const done=d.claimed_today?d.cycle_day:(d.streak%N);
   const card=document.getElementById('daily-card');
   const tier=_tierOf(d.streak);
@@ -974,7 +1039,7 @@ function renderDaily(d,opt){
   document.getElementById('dly-rank').innerHTML=`🏅 ${tier.name}`;
   tr.innerHTML=R.map((r,i)=>{
     const st=i<done?'done':(i===done&&!d.claimed_today?'today':'');
-    const big=(r===bonus&&i===N-1);
+    const big=(i===N-1);
     const ic='<span class="kicon">🔑</span>';
     return `<div class="dt ${st} ${big?'big':''}" data-i="${i}"><div class="dt-n">${i+1}</div><div class="dt-ic">${ic}</div><div class="dt-r">+1</div></div>`;
   }).join('');
@@ -999,7 +1064,7 @@ function renderDaily(d,opt){
   if(!d.claimed_today){
     const isBonus=(done===N-1);
     btn.className='dly-btn'+(isBonus?' big':'');btn.disabled=false;btn.onclick=claimDailyBtn;
-    btn.innerHTML=isBonus?`<span class="gift">🎁</span><span>Забрать бонус +1 🔑</span>`:`<span class="gift">🎁</span><span>Забрать +1 🔑</span>`;
+    btn.innerHTML=`<span class="gift">🎁</span><span>Забрать +1 🔑</span>`;
     sub.innerHTML=d.streak>0
       ?`<span class="warn">Забери до конца дня — осталось <b id="dly-timer">${_hms(_dlyLeft)}</b>, иначе серия сбросится</span>`
       :`Нажми «Забрать» — и серия начнётся с сегодняшнего дня`;
@@ -1007,7 +1072,7 @@ function renderDaily(d,opt){
     btn.className='dly-btn done';btn.disabled=true;btn.onclick=null;btn.innerHTML=`✅ Награда получена`;
     const left=N-d.cycle_day,tomorrowBonus=(d.cycle_day%N===N-1);
     sub.innerHTML=`Следующая награда через <b id="dly-timer">${_hms(_dlyLeft)}</b> · <b>+1 🔑</b>`
-      +(tomorrowBonus?' — <b>бонусный день!</b>':(d.cycle_day<N?` · до бонусного дня — ${left} ${_plDays(left)}`:''));
+      +(tomorrowBonus?' — <b>7-й день серии!</b>':(d.cycle_day<N?` · до 7-го дня — ${left} ${_plDays(left)}`:''));
   }
   {const kn=d.keys||0,kc=d.keys_cap||100;document.getElementById('dk-n').textContent=kn;document.getElementById('dk-cap').textContent=kc;
    document.getElementById('dk-bar').style.width=Math.min(100,Math.round(kn/kc*100))+'%';
@@ -1040,7 +1105,7 @@ function _celebrate(btn,reward,isBonus){
     const a=Math.random()*Math.PI*2,d=70+Math.random()*130;
     s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(1.2) rotate(180deg)`,opacity:0}],{duration:800+Math.random()*500,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=()=>s.remove();
   }
-  // бонусный день: дождь из конфетти
+  // 7-й день серии: дождь из конфетти
   if(isBonus){
     const cols=['#FFC94D','#C07CFF','#5CE8FF','#FF6B9A','#6EF2A0'];
     for(let i=0;i<40;i++){
@@ -1061,7 +1126,7 @@ async function claimDailyBtn(){
       const isBonus=(d.cycle_day===(d.rewards||[]).length);
       _celebrate(btn,d.reward,isBonus);
       try{const h=Telegram.WebApp.HapticFeedback;h.notificationOccurred('success');if(isBonus)setTimeout(()=>h.impactOccurred('heavy'),160);}catch(e){}
-      if(userData){userData.balance=d.balance;updateUI();}
+      if(userData&&d.balance!=null){userData.balance=d.balance;updateUI();}
       toast(`🔥 Серия ${d.streak} ${_plDays(d.streak)} · ${d.key_given?'+1 🔑':'🔑 уже максимум'}`,'ok');
       renderDaily(d,{rollFrom:before,popIndex:d.cycle_day-1});
     }else renderDaily(d);
@@ -1077,7 +1142,7 @@ function updateUI(){
   if(avatarEl){if(photoUrl){avatarEl.style.backgroundImage=`url(${photoUrl})`;avatarEl.style.backgroundSize='cover';avatarEl.style.backgroundPosition='center';avatarEl.textContent='';}else{avatarEl.textContent=(FIRST_NAME||'?')[0].toUpperCase();}}
   _s('prof-name',userData.first_name||FIRST_NAME||'Игрок');
   _s('prof-uname',(userData.username||USERNAME)?'@'+(userData.username||USERNAME):'');
-  _s('prof-bal',bal);_s('prof-spins',userData.spins??0);_s('prof-wins',userData.wins??0);_s('prof-won',userData.total_won??0);
+  _s('prof-bal',bal);_animNum('prof-spins',userData.spins??0);_animNum('prof-wins',userData.wins??0);_animNum('prof-won',userData.total_won??0);renderAch();
   {const sp=+userData.spins||0,wn=+userData.wins||0,wr=sp>0?Math.round(wn/sp*100):0;_s('prof-wr',wr+'%');const wb=document.getElementById('prof-wr-bar');if(wb)wb.style.width=Math.min(100,wr)+'%';}
   _s('r-bal',bal);_s('shop-bal',bal);
   updateLevelUI(userData.xp||0,userData.level||0);
@@ -1184,9 +1249,33 @@ function showTasksPanel(){_showSubPanel('prof-tasks-panel');loadTasks();}
 function hideTasksPanel(){_hideSubPanels();}
 
 function xpForLevel(lvl){return lvl*(lvl+1)*50;}
+function _animNum(id,to){
+  const el=document.getElementById(id);if(!el)return;to=+to||0;
+  const from=el.dataset.v!=null?+el.dataset.v:0;
+  if(from===to&&el.dataset.v!=null){el.textContent=to;return;}
+  el.dataset.v=to;const t0=performance.now(),D=Math.min(900,350+Math.abs(to-from)*0.4);
+  (function f(n){const k=Math.min(1,(n-t0)/D);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);
+}
+const _PTITLES=[[15,'👑 Легенда','255,201,77'],[10,'💎 Мастер','120,200,255'],[6,'🔥 Азартный','255,140,60'],[3,'🎲 Игрок','100,160,255'],[0,'🌱 Новичок','90,220,140']];
+function _titleOf(l){return _PTITLES.find(t=>l>=t[0])||_PTITLES[_PTITLES.length-1];}
+const _ACH=[
+  {i:'🎮',n:'Первые шаги',t:10,f:u=>+u.spins||0},
+  {i:'🔥',n:'Азарт',t:100,f:u=>+u.spins||0},
+  {i:'🏆',n:'Победитель',t:50,f:u=>+u.wins||0},
+  {i:'💰',n:'Тысячник',t:10000,f:u=>+u.total_won||0},
+  {i:'⭐',n:'Уровень 10',t:10,f:u=>+u.level||0},
+  {i:'👑',n:'Легенда',t:1000,f:u=>+u.spins||0}];
+function renderAch(){
+  const box=document.getElementById('prof-ach');if(!box||!userData)return;
+  let got=0;
+  box.innerHTML=_ACH.map(a=>{const v=a.f(userData),ok=v>=a.t;if(ok)got++;const pct=Math.min(100,Math.round(v/a.t*100));
+    return `<div class="ach ${ok?'on':''}"><div class="ach-i">${ok?a.i:'🔒'}</div><div class="ach-n">${a.n}</div><div class="ach-bar"><i style="width:${pct}%"></i></div><div class="ach-v">${ok?'получено':Math.min(v,a.t)+'/'+a.t}</div></div>`;}).join('');
+  const c=document.getElementById('prof-ach-cnt');if(c)c.textContent=got+'/'+_ACH.length;
+}
 function updateLevelUI(xp,level){
   const _s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   _s('prof-level',level);_s('prof-xp',xp);
+  {const tt=_titleOf(+level||0),te=document.getElementById('prof-title');if(te){te.textContent=tt[1];te.style.setProperty('--tc',tt[2]);}}
   const nextXp=xpForLevel(level+1);_s('prof-xp-next',nextXp);
   const prevXp=xpForLevel(level);
   const pct=nextXp>prevXp?Math.round((xp-prevXp)/(nextXp-prevXp)*100):100;

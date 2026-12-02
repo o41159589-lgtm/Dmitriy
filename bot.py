@@ -1933,7 +1933,7 @@ async def api_admin_avatar(req):
     return web.Response(status=404)
 
 # ── СЕРИЯ ЗАХОДОВ ──
-DAILY_REWARDS = [1, 1, 1, 1, 1, 1, 5]      # награда по дням серии; каждый 7-й день — 5 монет, дальше цикл повторяется
+DAILY_REWARDS = [0, 0, 0, 0, 0, 0, 0]      # монет за серию нет: каждый день серии даёт только 1 ключ от кейса (длина списка = длина цикла, 7-й день — «веха»)
 DAILY_TZ_MIN = 180                          # границы суток считаем по UTC+3 (меняется одной цифрой)
 
 def _daily_dates():
@@ -1962,8 +1962,6 @@ async def api_daily_claim(req):
     today, yest = _daily_dates()
     res = await db.claim_daily(uid, today, yest, DAILY_REWARDS)
     if res is None: return web.json_response({"error": "no user"}, status=404)
-    if res.get("claimed_now"):
-        await db.add_history(uid, "daily", res["reward"], f"Ежедневный бонус: серия {res['streak']} дн.")
     return web.json_response({"ok": True, "seconds_left": _daily_secs_left(), **res})
 
 
