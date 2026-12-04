@@ -399,7 +399,7 @@ async def cmd_start(message: Message):
         greeting = (
             f"🎉 <b>Добро пожаловать в TopLuck Casino!</b>\n\n"
             f"👋 Привет, <b>{safe_name}</b>!\n\n"
-            f"🍀 Испытай удачу в рулетке, участвуй в GTA-розыгрышах и покупай подарки!\n\n"
+            f"🍀 Испытай удачу в рулетке, участвуй в PVP-розыгрышах и покупай подарки!\n\n"
             f"💰 Стартовый баланс: <b>{u['balance']}</b> монет\n"
             f"⭐ 10 монет = 1 Telegram Star\n\n"
             f"Нажми кнопку ниже чтобы начать:"
@@ -903,6 +903,7 @@ async def _fetch_gifts_list():
             "is_limited": gift.total_count is not None,
             "can_be_upgraded": getattr(gift, "can_be_upgraded", False),
         })
+    gifts_list.sort(key=lambda g: (g["star_count"] or 0))     # в магазине — от дешёвых к дорогим
     _gifts_cache["data"] = {"gifts": gifts_list}; _gifts_cache["ts"] = time.time()
     return gifts_list
 
@@ -1334,17 +1335,17 @@ async def _gta_run(lid):
     await db.add_to_balance(wid, payout)
     for _b in bets:                              # итог партии каждого участника — для карты активности в админке
         await db.log_game_result("gta_roulette", _b["user_id"], _b["amount"], payout if _b["user_id"] == wid else 0)
-    await db.add_history(wid,"win",payout,f"GTA #{lid}: банк {pot}, комиссия {commission}")
+    await db.add_history(wid,"win",payout,f"PVP #{lid}: банк {pot}, комиссия {commission}")
     await db.update_spin_stats(wid, True, payout, 0)
     wu = await db.get_user(wid)
     wname = wu.get("first_name","?") if wu else "?"
-    fire_log(log_game(wid, wname, "GTA рулетка", winner_row["amount"], "Выигрыш", payout, wu.get("balance",0) if wu else 0))
+    fire_log(log_game(wid, wname, "PVP", winner_row["amount"], "Выигрыш", payout, wu.get("balance",0) if wu else 0))
 
     for b in bets:
         if b["user_id"] != wid:
             await db.update_spin_stats(b["user_id"], False, 0, b["amount"])
             await db.add_history(b["user_id"], "lose", b["amount"],
-                f"GTA #{lid}: выиграл {wname or wid}")
+                f"PVP #{lid}: выиграл {wname or wid}")
     await db.close_lobby(lid, wid, commission)
 
 
@@ -1973,12 +1974,12 @@ async def api_daily_claim(req):
 # ════════════════════════════════════════
 CASES = {
     "streak": {
-        "name": "Кейс серии", "icon": "🔑", "currency": "keys", "price": 1, "ref": 1, "max_qty": 10,
-        "desc": "Каждый день серии — по ключу. Копи ключи и открывай до 10 кейсов за раз.",
+        "name": "Кейс серии", "icon": "🔑", "currency": "keys", "price": 1, "ref": 1, "max_qty": 5,
+        "desc": "Каждый день серии — по ключу. Копи ключи и открывай до 5 кейсов за раз.",
         "prizes": [(0, 445), (1, 300), (2, 140), (3, 60), (5, 30), (10, 17), (25, 6), (100, 2)],
     },
     "coins": {
-        "name": "Кейс удачи", "icon": "🧰", "currency": "coins", "price": 50, "ref": 50, "max_qty": 10,
+        "name": "Кейс удачи", "icon": "🧰", "currency": "coins", "price": 50, "ref": 50, "max_qty": 5,
         "desc": "Открывается за 50 монет. Можно остаться ни с чем — можно сорвать куш.",
         "prizes": [(0, 215), (10, 150), (25, 130), (40, 110), (50, 100), (60, 110), (75, 70),
                    (100, 60), (150, 35), (250, 15), (1000, 4), (2500, 1)],

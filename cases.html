@@ -134,7 +134,11 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--fu);min-heigh
 .res-close:active{background:rgba(255,255,255,.16)}
 .pz.pop{animation:pzpop .5s cubic-bezier(.2,.9,.3,1) both}
 @keyframes pzpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+/* v25 · единый шрифт (как у кнопки «ПОСТАВИТЬ» в PVP): Nunito 900 */
+.fp-title{font-family:'Nunito',sans-serif!important;font-size:16px!important;font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase!important;font-style:normal!important}
+.spin-btn,.start-btn,.cashout-btn,.drop-btn,.go-btn,.main-btn,.open-btn,.bet-btn{font-family:'Nunito',sans-serif!important;font-size:20px!important;font-weight:900!important;letter-spacing:.5px!important;font-style:normal!important}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -152,7 +156,7 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--fu);min-heigh
   <div class="view on" id="v-list">
     <div class="stag">// выбери кейс</div>
     <div class="case-grid" id="case-grid"></div>
-    <div class="hint">🔑 Каждый день серии заходов (кнопка «Забрать» в профиле) даёт <b>1 ключ</b>. За раз можно открыть до <b>10</b> кейсов — все прокрутятся одновременно. В кейсах можно как выиграть, так и проиграть.</div>
+    <div class="hint">🔑 Каждый день серии заходов (кнопка «Забрать» в профиле) даёт <b>1 ключ</b>. За раз можно открыть до <b>5</b> кейсов — все прокрутятся одновременно. В кейсах можно как выиграть, так и проиграть.</div>
   </div>
 
   <!-- ОКНО КЕЙСА -->
@@ -278,9 +282,9 @@ function openView(id){
   buildQty();updSum();window.scrollTo(0,0);
 }
 
-/* ── выбор количества: 1 / 3 / 5 / 10 (максимум 10 за раз) ── */
+/* ── выбор количества: 1 / 3 / 5 (максимум 5 за раз) ── */
 function qtyOptions(){
-  const opts=[1,3,5,10].filter(x=>x<=cur.max_qty);
+  const opts=[1,3,5].filter(x=>x<=cur.max_qty);
   if(cur.currency==='keys'){
     const all=Math.min(INFO.keys,cur.max_qty);
     const f=opts.filter(x=>x<=all);

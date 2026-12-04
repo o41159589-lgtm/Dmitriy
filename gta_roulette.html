@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ГТА Рулетка — TopLuck</title>
+<title>PVP — TopLuck</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="shared.js"></script>
 <script>(function(){try{var d=localStorage.getItem("__tl_dev_uid__");if(!d)return;var u=parseInt(d);if(!u)return;var t=window.Telegram&&window.Telegram.WebApp;if(!t)return;if(!t.initDataUnsafe)t.initDataUnsafe={};if(!t.initDataUnsafe.user)t.initDataUnsafe.user={};t.initDataUnsafe.user.id=u;}catch(e){}})()</script>
@@ -81,6 +81,9 @@ html,body{background:linear-gradient(175deg,#000000 0%,#050505 28%,#0A0A0A 55%,#
 .rules-card summary::-webkit-details-marker{display:none}
 .rule-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:13px;font-weight:700}
 .rule-row:last-child{border:0}.rule-l{color:var(--muted)}
+/* v25 · единый шрифт (как у кнопки «ПОСТАВИТЬ» в PVP): Nunito 900 */
+.fp-title{font-family:'Nunito',sans-serif!important;font-size:16px!important;font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase!important;font-style:normal!important}
+.spin-btn,.start-btn,.cashout-btn,.drop-btn,.go-btn,.main-btn,.open-btn,.bet-btn{font-family:'Nunito',sans-serif!important;font-size:20px!important;font-weight:900!important;letter-spacing:.5px!important;font-style:normal!important}
 </style>
 <script src="coin.js" defer></script>
 </head>
@@ -88,7 +91,7 @@ html,body{background:linear-gradient(175deg,#000000 0%,#050505 28%,#0A0A0A 55%,#
 <div class="toast" id="toast"></div>
 <div class="topbar">
   <button class="fp-back" onclick="location.href='main.html?tab=games'">‹</button>
-  <div class="fp-title">GTA рулетка</div>
+  <div class="fp-title">PVP</div>
   <div class="bal-chip"><img src="assets/textures/coin.webp" width="20" height="20" alt="" style="vertical-align:middle;margin-right:2px"> <span id="r-bal">—</span></div>
 </div>
 

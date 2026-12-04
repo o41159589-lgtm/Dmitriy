@@ -337,6 +337,7 @@ async function renderGiftSticker(container,fileId,isVideo,isAnimated){
 
 // ── Shop tabs / gift catalog (same behaviour as the old main.html shop tab) ──
 let shopGifts=[],shopLoaded=false;
+const _byPrice=a=>[...(a||[])].sort((x,y)=>((x.coin_cost||x.star_count*10)-(y.coin_cost||y.star_count*10)));   // от дешёвых к дорогим
 let pendingGift=null,pendingSource='bot',recipientMode='self';
 let topupAmt=50;
 
@@ -369,7 +370,7 @@ async function loadShopGifts(){
   if(eyesEl) _shopLoaderCtrl=TL_mountEyesLoader(eyesEl);
   const cached=_readShopCache('tl_shop_gifts_cache');
   if(cached){
-    shopGifts=cached.gifts||[];_rememberMedia(shopGifts);
+    shopGifts=_byPrice(cached.gifts);_rememberMedia(shopGifts);
     _dbg('SHOP','cache','⚡ '+shopGifts.length+' gifts from prefetch cache');
     await preloadAnimatedStickers(shopGifts);
     if(!shopGifts.length){if(botInner)botInner.innerHTML='<div class="empty"><span class="empty-i">🎁</span><p>Подарки временно недоступны</p></div>';}
@@ -381,7 +382,7 @@ async function loadShopGifts(){
 
   try{
     const data=await get('/api/gifts');
-    shopGifts=data.gifts||[];_rememberMedia(shopGifts);
+    shopGifts=_byPrice(data.gifts);_rememberMedia(shopGifts);
     _dbg('SHOP','/api/gifts',shopGifts.length+' gifts loaded');
     await preloadAnimatedStickers(shopGifts); // keep the loader up until animations are actually ready
     if(!shopGifts.length){if(botInner)botInner.innerHTML='<div class="empty"><span class="empty-i">🎁</span><p>Подарки временно недоступны</p></div>';}

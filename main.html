@@ -703,21 +703,6 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
 @keyframes ptTw{0%,100%{opacity:0;transform:translateY(6px) scale(.5) rotate(0)}50%{opacity:1;transform:translateY(-6px) scale(1.2) rotate(40deg)}}
 #page-inventory .profile-top-card::after{content:'';position:absolute;inset:0;border-radius:28px;padding:1px;pointer-events:none;
   background:linear-gradient(135deg,rgba(255,201,77,.55),rgba(255,255,255,0) 35%,rgba(185,140,255,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-/* достижения */
-#page-inventory .prof-ach-card{margin-bottom:12px;padding:14px 14px 12px;border-radius:22px;border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,rgba(22,22,22,.96),rgba(10,10,10,.96))}
-#page-inventory .prof-ach-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:#9B9B9B}
-#page-inventory .prof-ach-head b{font-family:'Nunito',sans-serif;font-size:12px;letter-spacing:.3px;color:#FFC94D}
-#page-inventory .prof-ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#page-inventory .ach{padding:10px 4px 8px;border-radius:16px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);filter:grayscale(.55);opacity:.8}
-#page-inventory .ach.on{filter:none;opacity:1;background:linear-gradient(180deg,rgba(255,201,77,.18),rgba(255,201,77,.04));border-color:rgba(255,201,77,.5);box-shadow:0 0 18px rgba(255,201,77,.16)}
-#page-inventory .ach-i{font-size:24px;line-height:1.1}
-#page-inventory .ach.on .ach-i{animation:achPop 2.6s ease-in-out infinite}
-@keyframes achPop{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-4deg)}}
-#page-inventory .ach-n{margin-top:5px;font-size:11px;font-weight:800;color:#EDEDED}
-#page-inventory .ach-bar{height:4px;margin:6px 8px 4px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-#page-inventory .ach-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#B8860B,#FFC94D)}
-#page-inventory .ach-v{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:#9B9B9B}
-#page-inventory .ach.on .ach-v{color:#FFC94D;font-weight:700}
 /* инфо: быстрые кнопки */
 #page-home .quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
 #page-home .quick{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border-radius:20px;border:1px solid rgba(var(--qc),.4);cursor:pointer;text-decoration:none;color:#fff;font-family:'Nunito',sans-serif;
@@ -738,6 +723,34 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
 #page-home .how-t{display:flex;flex-direction:column;gap:3px;padding-top:2px}
 #page-home .how-t b{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:#fff}
 #page-home .how-t span{font-size:12.5px;line-height:1.45;color:#B4B4B4}
+/* ═══ v25 · команда и правила игр ═══ */
+#page-home .pc,#page-home .gc{--ac:255,201,77;position:relative;margin:0 12px 10px;border-radius:20px;overflow:hidden;border:1px solid rgba(var(--ac),.32);
+  background:radial-gradient(120% 140% at 0% 0%,rgba(var(--ac),.20),rgba(var(--ac),.03) 55%),linear-gradient(180deg,#151515,#0B0B0B);box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
+#page-home .team-card .pc:last-child,#page-home .rules-card .gc:last-child{margin-bottom:12px}
+#page-home .pc::before,#page-home .gc::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:rgb(var(--ac));box-shadow:0 0 12px rgb(var(--ac))}
+#page-home .pc-top,#page-home .gc-top{display:flex;align-items:center;gap:13px;padding:13px 14px 13px 18px;cursor:pointer;transition:background .15s}
+#page-home .pc-top:active,#page-home .gc-top:active{background:rgba(255,255,255,.04)}
+#page-home .pc-av,#page-home .gc-ic{flex:0 0 52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;
+  background:linear-gradient(145deg,rgba(var(--ac),.38),rgba(var(--ac),.08));border:1px solid rgba(var(--ac),.5);box-shadow:0 0 18px rgba(var(--ac),.25),inset 0 1px 0 rgba(255,255,255,.25)}
+#page-home .pc-av .emo,#page-home .gc-ic .emo{width:38px;height:38px;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+#page-home .pc-t,#page-home .gc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#page-home .pc-role{align-self:flex-start;padding:2px 9px;border-radius:99px;font-family:'Nunito',sans-serif;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:rgb(var(--ac));background:rgba(var(--ac),.14);border:1px solid rgba(var(--ac),.4)}
+#page-home .pc-name,#page-home .gc-t b{font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:#fff}
+#page-home .gc-t span{font-family:'Nunito',sans-serif;font-size:11.5px;font-weight:700;color:rgba(var(--ac),.95)}
+#page-home .pc .ap-arr,#page-home .gc .ap-arr{background:rgba(var(--ac),.14)}
+#page-home .pc .ap-content,#page-home .gc .ap-content{margin:0;padding:0 16px 0 18px;border:none;border-radius:0}
+#page-home .pc .ap-content.open,#page-home .gc .ap-content.open{max-height:900px;margin:0;padding:12px 16px 14px 18px;border-top:1px dashed rgba(var(--ac),.28)}
+#page-home .gc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#page-home .gc-chips i{font-style:normal;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;color:rgb(var(--ac));background:rgba(var(--ac),.12);border:1px solid rgba(var(--ac),.35)}
+#page-home .gc-pl{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:0 0 10px}
+#page-home .gc-pl b{padding:8px 0;border-radius:8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.07)}
+#page-home .gc-pl b.x3{background:linear-gradient(180deg,#FFE27A,#E8A400);color:#2a1d00}
+#page-home .gc-pl b.x2{background:rgba(56,201,122,.35);color:#B5F5D0}
+#page-home .gc-pl b.x1{background:rgba(255,140,60,.3);color:#FFC59A}
+#page-home .gc-pl b.x0{background:rgba(255,84,112,.38);color:#FFB3C0}
+#page-home .pc-btns{margin-top:6px}
+#page-home .pc-btn{display:inline-flex;align-items:center;gap:6px;margin:4px 6px 0 0;padding:8px 14px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;text-decoration:none;color:rgb(var(--ac))!important;background:rgba(var(--ac),.13);border:1px solid rgba(var(--ac),.4)}
+#page-home .pc-btn:active{transform:scale(.96)}
 </style>
 <link rel="preload" as="image" href="assets/textures/logo.webp">
 <script src="coin.js" defer></script>
@@ -763,65 +776,67 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
       <div class="about-card-head">// КАК ЭТО РАБОТАЕТ</div>
       <div class="how-steps">
         <div class="how-step"><div class="how-n">1</div><div class="how-t"><b>Заходи каждый день</b><span>Жми «Забрать» в профиле — каждый день серии даёт 🔑 ключ</span></div></div>
-        <div class="how-step"><div class="how-n">2</div><div class="how-t"><b>Копи ключи</b><span>До 100 ключей. Открывай до 10 кейсов за раз — можно выиграть, а можно и проиграть</span></div></div>
+        <div class="how-step"><div class="how-n">2</div><div class="how-t"><b>Копи ключи</b><span>До 100 ключей. Открывай до 5 кейсов за раз — можно выиграть, а можно и проиграть</span></div></div>
         <div class="how-step"><div class="how-n">3</div><div class="how-t"><b>Играй и расти</b><span>Рулетка, Mines, Башня, PvP, Блэкджек, Plinko и Ракета — за игры растёт уровень</span></div></div>
       </div>
     </div>
     <div class="about-card">
       <div class="about-card-head">// О TOPLUCK</div>
       <div class="about-links">
-        <p><b>TOPLUCK</b> — платформа для игр в Telegram 🍀<br>Испытай удачу в рулетке, минах, башне и ГТА-режиме!</p>
+        <p><b>TOPLUCK</b> — платформа для игр в Telegram 🍀<br>Рулетка, мины, башня, PVP, блэкджек, плинко и ракета — выбирай игру и испытай удачу!</p>
         <a href="https://t.me/TopLuckScrins" target="_blank" class="about-link cyan"><span class="about-link-icon"><img class="emo" src="assets/emoji/giveaways.webp" alt="" draggable="false" onerror="emoFallback(this,'📢')"></span><div><div class="about-link-title">Канал с выдачами</div><div class="about-link-sub">@TopLuckScrins — новости и призы</div></div></a>
         <a href="https://t.me/Smishekchannel" target="_blank" class="about-link purple"><span class="about-link-icon"><img class="emo" src="assets/emoji/channel.webp" alt="" draggable="false" onerror="emoFallback(this,'✨')"></span><div><div class="about-link-title">Интересный канал</div><div class="about-link-sub">@Smishekchannel — все проекты владельца</div></div></a>
         <a href="https://t.me/Supp0rt_R0bot" target="_blank" class="about-link green"><span class="about-link-icon"><img class="emo" src="assets/emoji/support.webp" alt="" draggable="false" onerror="emoFallback(this,'🛟')"></span><div><div class="about-link-title">Поддержка</div><div class="about-link-sub">@Supp0rt_R0bot — нашли баг? пишите!</div></div></a>
       </div>
-      <div class="about-person" onclick="togglePerson('owner')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/owner.webp" alt="" draggable="false" onerror="emoFallback(this,'👑')"></span><div class="ap-title">Владелец проекта<span class="ap-sub">Smishek</span></div><span class="ap-arr" id="arr-owner">›</span></div></div>
-      <div class="ap-content" id="cnt-owner"><p>Привет! Я <b>Smishek</b> — владелец TOPLUCK. Все мои проекты: <a href="https://t.me/smishik_bio" target="_blank">@smishik_bio</a>.</p><p>💬 Связь: <a href="https://t.me/Smishek" target="_blank">@Smishek</a></p></div>
-      <div class="about-person" onclick="togglePerson('dev')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/developer.webp" alt="" draggable="false" onerror="emoFallback(this,'🧑‍💻')"></span><div class="ap-title">Разработчик бота<span class="ap-sub">Артем</span></div><span class="ap-arr" id="arr-dev">›</span></div></div>
-      <div class="ap-content" id="cnt-dev"><p>Привет! Я <b>Артем</b> — разработчик этого бота.</p><p>Мои проекты: <a href="https://t.me/PythonPr0gramist" target="_blank">@PythonPr0gramist</a></p><p>💬 <a href="https://t.me/ArtemKirss" target="_blank">@ArtemKirss</a></p></div>
-      <div class="about-person" onclick="togglePerson('tech')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/tech.webp" alt="" draggable="false" onerror="emoFallback(this,'🏗')"></span><div class="ap-title">Технарь<span class="ap-sub">Никита</span></div><span class="ap-arr" id="arr-tech">›</span></div></div>
-      <div class="ap-content" id="cnt-tech"><p>Привет! Я — <b>Никита</b>. Занимаюсь настройкой серверов TOPLUCK.</p><p>🌐 <a href="https://t.me/Depression_Off1cial" target="_blank">@Depression_Off1cial</a></p></div>
-      <div class="about-person" style="border-bottom:none" onclick="togglePerson('sponsor')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/sponsor.webp" alt="" draggable="false" onerror="emoFallback(this,'💎')"></span><div class="ap-title">Спонсор<span class="ap-sub">Дмитрий Бек</span></div><span class="ap-arr" id="arr-sponsor">›</span></div></div>
-      <div class="ap-content" id="cnt-sponsor" style="border-bottom:none"><p>Огромная благодарность нашему спонсору — <b>Дмитрий Бек</b> 🙏</p></div>
     </div>
-    <div class="about-card" style="margin-bottom:0">
+    <div class="about-card team-card">
+      <div class="about-card-head">// КОМАНДА ПРОЕКТА</div>
+      <div class="pc" style="--ac:255,201,77">
+        <div class="pc-top" onclick="togglePerson('owner')"><span class="pc-av"><img class="emo" src="assets/emoji/owner.webp" alt="" draggable="false" onerror="emoFallback(this,'👑')"></span><div class="pc-t"><span class="pc-role">Владелец проекта</span><b class="pc-name">Smishek</b></div><span class="ap-arr" id="arr-owner">›</span></div>
+        <div class="ap-content" id="cnt-owner"><p>Привет! Я <b>Smishek</b> — владелец TOPLUCK. Все мои проекты собраны в одном месте.</p><div class="pc-btns"><a class="pc-btn" href="https://t.me/Smishek" target="_blank">💬 @Smishek</a><a class="pc-btn" href="https://t.me/smishik_bio" target="_blank">✨ Все проекты</a></div></div>
+      </div>
+      <div class="pc" style="--ac:80,200,255">
+        <div class="pc-top" onclick="togglePerson('dev')"><span class="pc-av"><img class="emo" src="assets/emoji/developer.webp" alt="" draggable="false" onerror="emoFallback(this,'🧑‍💻')"></span><div class="pc-t"><span class="pc-role">Разработчик бота</span><b class="pc-name">Артем</b></div><span class="ap-arr" id="arr-dev">›</span></div>
+        <div class="ap-content" id="cnt-dev"><p>Привет! Я <b>Артем</b> — разработчик этого бота. Пишу код, игры и мини-апп.</p><div class="pc-btns"><a class="pc-btn" href="https://t.me/ArtemKirss" target="_blank">💬 @ArtemKirss</a><a class="pc-btn" href="https://t.me/PythonPr0gramist" target="_blank">🐍 Мои проекты</a></div></div>
+      </div>
+      <div class="pc" style="--ac:74,222,128">
+        <div class="pc-top" onclick="togglePerson('tech')"><span class="pc-av"><img class="emo" src="assets/emoji/tech.webp" alt="" draggable="false" onerror="emoFallback(this,'🏗')"></span><div class="pc-t"><span class="pc-role">Технарь</span><b class="pc-name">Никита</b></div><span class="ap-arr" id="arr-tech">›</span></div>
+        <div class="ap-content" id="cnt-tech"><p>Привет! Я — <b>Никита</b>. Занимаюсь настройкой и стабильной работой серверов TOPLUCK.</p><div class="pc-btns"><a class="pc-btn" href="https://t.me/Depression_Off1cial" target="_blank">🌐 @Depression_Off1cial</a></div></div>
+      </div>
+      <div class="pc" style="--ac:185,140,255">
+        <div class="pc-top" onclick="togglePerson('sponsor')"><span class="pc-av"><img class="emo" src="assets/emoji/sponsor.webp" alt="" draggable="false" onerror="emoFallback(this,'💎')"></span><div class="pc-t"><span class="pc-role">Спонсор</span><b class="pc-name">Дмитрий Бек</b></div><span class="ap-arr" id="arr-sponsor">›</span></div>
+        <div class="ap-content" id="cnt-sponsor"><p>Огромная благодарность нашему спонсору — <b>Дмитрий Бек</b>: благодаря поддержке проект растёт 🙏</p></div>
+      </div>
+    </div>
+    <div class="about-card rules-card" style="margin-bottom:0">
       <div class="about-card-head">// ПРАВИЛА ИГР</div>
-      <div class="about-person" onclick="togglePerson('r-roulette')"><div class="ap-head"><span class="ap-icon">🎡</span><div class="ap-title">Европейская рулетка</div><span class="ap-arr" id="arr-r-roulette">›</span></div></div>
-      <div class="ap-content" id="cnt-r-roulette">
-        <p>Классическое колесо 0–36. Ставь монеты сразу на несколько типов — например «Чёрное» + «Чётное» + «1–18» одновременно, каждая ставка считается независимо.</p>
-        <p>🔴 Красное / ⚫ Чёрное — <b>×2</b> · 🟢 Зеро (только 0) — <b>×14</b></p>
-        <p>Чётное / Нечётное, 1–18 / 19–36 — <b>×2</b></p>
-        <p>Дюжина (1–12, 13–24 или 25–36) — <b>×3</b></p>
-        <p>Колонна — <b>×3</b>. На столе числа идут тремя вертикальными рядами по 12: Колонна 1 — 1,4,7…34; Колонна 2 — 2,5,8…35; Колонна 3 — 3,6,9…36.</p>
+      <div class="gc" style="--ac:255,84,112">
+        <div class="gc-top" onclick="togglePerson('r-roulette')"><span class="gc-ic">🎡</span><div class="gc-t"><b>Европейская рулетка</b><span>Колесо 0–36 · выплаты ×2 / ×3 / ×14</span></div><span class="ap-arr" id="arr-r-roulette">›</span></div>
+        <div class="ap-content" id="cnt-r-roulette"><div class="gc-chips"><i>🔴⚫ Цвет ×2</i><i>Чёт / Нечет ×2</i><i>1–18 · 19–36 ×2</i><i>Дюжины ×3</i><i>Колонны ×3</i><i>🟢 Зеро ×14</i></div><p>Ставь сразу на несколько позиций — например «Чёрное» + «Чётное» + «1–18». Каждая ставка считается отдельно.</p><p>Колонны — три вертикальных ряда стола: <b>1</b> — 1, 4, 7…34 · <b>2</b> — 2, 5, 8…35 · <b>3</b> — 3, 6, 9…36.</p></div>
       </div>
-      <div class="about-person" onclick="togglePerson('r-mines')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/mines.webp" alt="" draggable="false" onerror="emoFallback(this,'💣')"></span><div class="ap-title">Мины</div><span class="ap-arr" id="arr-r-mines">›</span></div></div>
-      <div class="ap-content" id="cnt-r-mines">
-        <p>Поле 5×5 (25 клеток). Перед стартом выбираешь, сколько мин спрятано — от 1 до 24.</p>
-        <p>Открываешь клетки одну за другой: попался алмаз 💎 — множитель растёт, попалась мина 💣 — раунд окончен, ставка сгорает.</p>
-        <p>Забрать выигрыш (кешаут) можно после любого открытого алмаза — чем больше мин выбрано и чем больше клеток открыто, тем выше множитель.</p>
+      <div class="gc" style="--ac:80,150,255">
+        <div class="gc-top" onclick="togglePerson('r-mines')"><span class="gc-ic"><img class="emo" src="assets/emoji/mines.webp" alt="" draggable="false" onerror="emoFallback(this,'💣')"></span><div class="gc-t"><b>Мины</b><span>Поле 5×5 · от 1 до 24 мин</span></div><span class="ap-arr" id="arr-r-mines">›</span></div>
+        <div class="ap-content" id="cnt-r-mines"><div class="gc-chips"><i>💣 1–24 мин</i><i>Мин. ставка 10</i><i>Кешаут после любого 💎</i></div><p>Перед стартом выбираешь, сколько мин спрятано на поле. Открывай клетки по одной: алмаз 💎 — множитель растёт, мина 💣 — раунд окончен, ставка сгорает.</p><p>Забрать выигрыш можно после любого открытого алмаза. Чем больше мин, тем быстрее растёт множитель с каждым алмазом. Если открыть все алмазы — получишь максимальный множитель игры.</p></div>
       </div>
-      <div class="about-person" onclick="togglePerson('r-tower')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/tower.webp" alt="" draggable="false" onerror="emoFallback(this,'🗼')"></span><div class="ap-title">Башня</div><span class="ap-arr" id="arr-r-tower">›</span></div></div>
-      <div class="ap-content" id="cnt-r-tower">
-        <p>Поднимаешься по этажам башни. На каждом этаже 3 клетки, в одной из них спрятана бомба.</p>
-        <p>Выбрал безопасную клетку — множитель растёт, поднимаешься на этаж выше. Попал на бомбу — ставка сгорает.</p>
-        <p>Кешаут доступен на любом этаже — не обязательно доходить до самого верха.</p>
+      <div class="gc" style="--ac:170,110,255">
+        <div class="gc-top" onclick="togglePerson('r-tower')"><span class="gc-ic"><img class="emo" src="assets/emoji/tower.webp" alt="" draggable="false" onerror="emoFallback(this,'🗼')"></span><div class="gc-t"><b>Башня</b><span>10 этажей · 3 клетки · до ×2.81</span></div><span class="ap-arr" id="arr-r-tower">›</span></div>
+        <div class="ap-content" id="cnt-r-tower"><div class="gc-chips"><i>🧱 3 клетки на этаже</i><i>1 клетка — бомба</i><i>×1.24 → ×2.81</i><i>Мин. ставка 10</i></div><p>Поднимайся по этажам: на каждом 3 клетки, и в одной из них спрятана бомба. Безопасная клетка — множитель растёт и ты идёшь выше, бомба — ставка сгорает.</p><p>Множитель растёт с каждым этажом: <b>×1.24</b> на первом и <b>×2.81</b> на десятом. Забрать выигрыш можно после любого пройденного этажа — до вершины идти не обязательно.</p></div>
       </div>
-      <div class="about-person" onclick="togglePerson('r-gta')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/pvp.webp" alt="" draggable="false" onerror="emoFallback(this,'🏎️')"></span><div class="ap-title">ГТА Рулетка</div><span class="ap-arr" id="arr-r-gta">›</span></div></div>
-      <div class="ap-content" id="cnt-r-gta">
-        <p>Общий банк на всех игроков лобби. Каждый ставит монеты — победитель выбирается случайно, но чем больше твоя ставка относительно общего банка, тем выше шанс выиграть весь банк.</p>
-        <p>С выигрыша списывается комиссия казино <b>3–8%</b>.</p>
+      <div class="gc" style="--ac:255,150,60">
+        <div class="gc-top" onclick="togglePerson('r-gta')"><span class="gc-ic"><img class="emo" src="assets/emoji/pvp.webp" alt="" draggable="false" onerror="emoFallback(this,'🏎️')"></span><div class="gc-t"><b>PVP</b><span>PvP · один общий банк</span></div><span class="ap-arr" id="arr-r-gta">›</span></div>
+        <div class="ap-content" id="cnt-r-gta"><div class="gc-chips"><i>👥 от 2 игроков</i><i>⏱ 15 сек отсчёт</i><i>Комиссия 3–8%</i></div><p>Все игроки лобби кладут монеты в общий банк, победителя выбирает колесо. Шанс победы равен доле твоей ставки в банке — чем больше ставка, тем выше шанс забрать всё.</p><p>Комиссия казино зависит от банка: до 500 — <b>3%</b>, до 2000 — <b>5%</b>, больше — <b>8%</b>. Победитель получает банк за вычетом комиссии.</p></div>
       </div>
-      <div class="about-person" onclick="togglePerson('r-blackjack')"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/blackjack.webp" alt="" draggable="false" onerror="emoFallback(this,'🃏')"></span><div class="ap-title">Блэкджек</div><span class="ap-arr" id="arr-r-blackjack">›</span></div></div>
-      <div class="ap-content" id="cnt-r-blackjack">
-        <p>Классический 21 против дилера. Набери сумму карт как можно ближе к 21, не превысив её.</p>
-        <p>Туз считается за 1 или 11 (что выгоднее), картинки — за 10. Перебор (больше 21) — мгновенный проигрыш, даже если у дилера тоже перебор дальше по раздаче.</p>
-        <p>Блэкджек (21 с первых двух карт) обычно выплачивается по повышенному множителю.</p>
+      <div class="gc" style="--ac:60,200,120">
+        <div class="gc-top" onclick="togglePerson('r-blackjack')"><span class="gc-ic"><img class="emo" src="assets/emoji/blackjack.webp" alt="" draggable="false" onerror="emoFallback(this,'🃏')"></span><div class="gc-t"><b>Блэкджек</b><span>21 против дилера · блэкджек 6:5</span></div><span class="ap-arr" id="arr-r-blackjack">›</span></div>
+        <div class="ap-content" id="cnt-r-blackjack"><div class="gc-chips"><i>🃏 6 колод</i><i>Блэкджек ×2.2</i><i>Победа 1 к 1</i><i>Удвоение</i></div><p>Набери сумму карт как можно ближе к 21, но не больше. Туз — 1 или 11, картинки — 10. Перебор — мгновенный проигрыш.</p><p>Блэкджек (21 с двух карт) платит <b>6:5</b> — это ×2.2 от ставки, обычная победа — 1 к 1, ничья возвращает ставку. Дилер <b>берёт</b> карту на мягких 17. Удвоить ставку можно на первых двух картах. Сплита и страховки нет.</p></div>
       </div>
-      <div class="about-person" onclick="togglePerson('r-plinko')" style="border-bottom:none"><div class="ap-head"><span class="ap-icon"><img class="emo" src="assets/emoji/plinko.webp" alt="" draggable="false" onerror="emoFallback(this,'🟣')"></span><div class="ap-title">Plinko</div><span class="ap-arr" id="arr-r-plinko">›</span></div></div>
-      <div class="ap-content" id="cnt-r-plinko" style="border-bottom:none">
-        <p>Брось шар — он падает вниз сквозь ряды колышков и случайно отскакивает влево-вправо, приземляясь в один из 15 слотов внизу.</p>
-        <p>Слоты по краям дают самый большой множитель, ближе к центру — меньше, а прямо по центру можно попасть на <b style="color:var(--red)">×0</b>.</p>
-        <p>Множители слева направо: 20/10/5/2.5/2/1.5/1.2/<b style="color:var(--red)">0</b>/1.2/1.5/2/2.5/5/10/20</p>
+      <div class="gc" style="--ac:225,100,255">
+        <div class="gc-top" onclick="togglePerson('r-plinko')"><span class="gc-ic"><img class="emo" src="assets/emoji/plinko.webp" alt="" draggable="false" onerror="emoFallback(this,'🟣')"></span><div class="gc-t"><b>Plinko</b><span>8 рядов · 9 слотов · до ×10</span></div><span class="ap-arr" id="arr-r-plinko">›</span></div>
+        <div class="ap-content" id="cnt-r-plinko"><div class="gc-chips"><i>🟣 9 слотов</i><i>Край ×10</i><i>Центр ×0.3</i></div><div class="gc-pl"><b class="x3">10</b><b class="x3">2.5</b><b class="x2">1.2</b><b class="x1">0.7</b><b class="x0">0.3</b><b class="x1">0.7</b><b class="x2">1.2</b><b class="x3">2.5</b><b class="x3">10</b></div><p>Шар падает через 8 рядов колышков и каждый раз случайно отскакивает влево или вправо. Центральные слоты выпадают чаще всего, края — редко.</p><p>В плюс уходят слоты <b>×1.2</b> и выше. Слоты <b>×0.7</b> и <b>×0.3</b> возвращают только часть ставки.</p></div>
+      </div>
+      <div class="gc" style="--ac:255,110,90">
+        <div class="gc-top" onclick="togglePerson('r-rocket')"><span class="gc-ic">🚀</span><div class="gc-t"><b>Ракета</b><span>Крэш-игра · множитель до ×100</span></div><span class="ap-arr" id="arr-r-rocket">›</span></div>
+        <div class="ap-content" id="cnt-r-rocket"><div class="gc-chips"><i>📈 Растёт без остановки</i><i>🎯 Авто-кешаут 1.01–100×</i><i>Макс ×100</i></div><p>Ракета взлетает, а множитель растёт каждую секунду. Нажми «Забрать» до того, как она взорвётся — выплата равна ставке × множитель в этот момент.</p><p>Не успел — ставка сгорает. Чтобы не следить за экраном, задай авто-кешаут: игра сама заберёт выигрыш на нужном множителе.</p></div>
       </div>
     </div>
   </div>
@@ -856,7 +871,6 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
       <div class="prof-stat"><div class="prof-stat-ic">💰</div><div class="prof-stat-val" id="prof-won">—</div><div class="prof-stat-lbl">Выиграно</div></div>
     </div>
     <div class="prof-wr-card"><span class="prof-wr-lbl">Винрейт</span><div class="prof-wr-track"><i id="prof-wr-bar"></i></div><b class="prof-wr-val" id="prof-wr">0%</b></div>
-    <div class="prof-ach-card"><div class="prof-ach-head"><span>// ДОСТИЖЕНИЯ</span><b id="prof-ach-cnt">0/6</b></div><div class="prof-ach-grid" id="prof-ach"></div></div>
         <div class="daily-card" id="daily-card">
       <div class="dly-flash" id="dly-flash"></div>
       <div class="dly-head">
@@ -1142,7 +1156,7 @@ function updateUI(){
   if(avatarEl){if(photoUrl){avatarEl.style.backgroundImage=`url(${photoUrl})`;avatarEl.style.backgroundSize='cover';avatarEl.style.backgroundPosition='center';avatarEl.textContent='';}else{avatarEl.textContent=(FIRST_NAME||'?')[0].toUpperCase();}}
   _s('prof-name',userData.first_name||FIRST_NAME||'Игрок');
   _s('prof-uname',(userData.username||USERNAME)?'@'+(userData.username||USERNAME):'');
-  _s('prof-bal',bal);_animNum('prof-spins',userData.spins??0);_animNum('prof-wins',userData.wins??0);_animNum('prof-won',userData.total_won??0);renderAch();
+  _s('prof-bal',bal);_animNum('prof-spins',userData.spins??0);_animNum('prof-wins',userData.wins??0);_animNum('prof-won',userData.total_won??0);
   {const sp=+userData.spins||0,wn=+userData.wins||0,wr=sp>0?Math.round(wn/sp*100):0;_s('prof-wr',wr+'%');const wb=document.getElementById('prof-wr-bar');if(wb)wb.style.width=Math.min(100,wr)+'%';}
   _s('r-bal',bal);_s('shop-bal',bal);
   updateLevelUI(userData.xp||0,userData.level||0);
@@ -1258,20 +1272,6 @@ function _animNum(id,to){
 }
 const _PTITLES=[[15,'👑 Легенда','255,201,77'],[10,'💎 Мастер','120,200,255'],[6,'🔥 Азартный','255,140,60'],[3,'🎲 Игрок','100,160,255'],[0,'🌱 Новичок','90,220,140']];
 function _titleOf(l){return _PTITLES.find(t=>l>=t[0])||_PTITLES[_PTITLES.length-1];}
-const _ACH=[
-  {i:'🎮',n:'Первые шаги',t:10,f:u=>+u.spins||0},
-  {i:'🔥',n:'Азарт',t:100,f:u=>+u.spins||0},
-  {i:'🏆',n:'Победитель',t:50,f:u=>+u.wins||0},
-  {i:'💰',n:'Тысячник',t:10000,f:u=>+u.total_won||0},
-  {i:'⭐',n:'Уровень 10',t:10,f:u=>+u.level||0},
-  {i:'👑',n:'Легенда',t:1000,f:u=>+u.spins||0}];
-function renderAch(){
-  const box=document.getElementById('prof-ach');if(!box||!userData)return;
-  let got=0;
-  box.innerHTML=_ACH.map(a=>{const v=a.f(userData),ok=v>=a.t;if(ok)got++;const pct=Math.min(100,Math.round(v/a.t*100));
-    return `<div class="ach ${ok?'on':''}"><div class="ach-i">${ok?a.i:'🔒'}</div><div class="ach-n">${a.n}</div><div class="ach-bar"><i style="width:${pct}%"></i></div><div class="ach-v">${ok?'получено':Math.min(v,a.t)+'/'+a.t}</div></div>`;}).join('');
-  const c=document.getElementById('prof-ach-cnt');if(c)c.textContent=got+'/'+_ACH.length;
-}
 function updateLevelUI(xp,level){
   const _s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   _s('prof-level',level);_s('prof-xp',xp);
