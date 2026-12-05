@@ -284,14 +284,18 @@ async function TL_prefetchShop(){
 })();
 
 
-/* ── Общий фон: assets/textures/sky.svg на всех страницах ── */
+/* ── Общий фон: assets/textures/sky.svg (у игр — свой из assets/textures/bg/) ── */
 (function(){
   function apply(){
     if(document.getElementById('tl-sky-bg')||/admin/i.test(location.pathname))return;
+    /* свой фон у каждой игры: assets/textures/bg/<имя>.svg (остальные страницы — sky.svg) */
+    var GAME_BG={european_roulette:'roulette',mines:'mines',tower:'tower',gta_roulette:'pvp',blackjack:'blackjack',plinko:'plinko',rocket:'rocket',cases:'cases'};
+    var pg=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
+    var bgUrl=GAME_BG[pg]?'assets/textures/bg/'+GAME_BG[pg]+'.svg':'assets/textures/sky.svg';
     var st=document.createElement('style');
     st.id='tl-sky-style';
     st.textContent='html,body{background:transparent!important}'+
-      '#tl-sky-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#0A0A0A url(assets/textures/sky.svg) center top/cover no-repeat}';
+      '#tl-sky-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#0A0A0A url('+bgUrl+') center top/cover no-repeat}';
     document.head.appendChild(st);                 // в конец head — перекрывает старые стили страниц
     var d=document.createElement('div');d.id='tl-sky-bg';
     document.body.insertBefore(d,document.body.firstChild);
