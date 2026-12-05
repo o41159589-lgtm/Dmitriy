@@ -332,9 +332,9 @@ function renderPlayers(players,total,winId){
     const color=COLORS[players.indexOf(p)%COLORS.length];
     if(you)yp=pct;
     return`<div class="gp${you?' you':''}${isWin?' win':''}">
-      <div class="gp-av" style="background:${color}">${(p.name||'?').trim().charAt(0).toUpperCase()}</div>
+      <div class="gp-av" style="background:${color}">${escHtml((p.name||'?').trim().charAt(0).toUpperCase())}</div>
       <div style="flex:1;min-width:0">
-        <div class="gp-name">${p.name||'Игрок'}${you?' <span style="color:var(--muted);font-size:11px">(вы)</span>':''}${isWin?' 🏆':''}</div>
+        <div class="gp-name">${escHtml(p.name||'Игрок')}${you?' <span style="color:var(--muted);font-size:11px">(вы)</span>':''}${isWin?' 🏆':''}</div>
         <div class="gp-bar-row"><div class="gp-bar" style="width:${Math.max(3,pct)}%;background:${color}"></div></div>
       </div>
       <div style="text-align:right;flex-shrink:0">

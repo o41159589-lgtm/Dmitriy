@@ -1003,7 +1003,6 @@ if(tg?.MainButton){
 if(!tg?.initDataUnsafe?.user?.id)window.location.replace('not_telegram.html');
 
 const UID=tg?.initDataUnsafe?.user?.id||0;
-setInterval(()=>{ if(UID) loadUser(); }, 8000);
 let USERNAME=tg?.initDataUnsafe?.user?.username||'';
 let FIRST_NAME=tg?.initDataUnsafe?.user?.first_name||'Игрок';
 const _IS_DEV_MODE=!!localStorage.getItem('__tl_dev_uid__');
@@ -1245,7 +1244,7 @@ async function renderHistory(){
     const d=new Date(i.created_at*1000);
     const dt=d.toLocaleDateString('ru',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
     const pos=HIST_POS_TYPES.includes(i.type);const amt=Math.abs(i.amount);
-    return`<div class="hi"><div class="hi-ic ${i.type}">${ICONS[i.type]||'•'}</div><div class="hi-b"><div class="hi-t">${TITLES[i.type]||i.type}</div><div class="hi-s">${i.detail||''} · ${dt}</div></div><div class="hi-a ${pos?'p':'n'}">${pos?'+':'-'}${amt}</div></div>`;
+    return`<div class="hi"><div class="hi-ic ${i.type}">${ICONS[i.type]||'•'}</div><div class="hi-b"><div class="hi-t">${TITLES[i.type]||i.type}</div><div class="hi-s">${escHtml(i.detail||'')} · ${dt}</div></div><div class="hi-a ${pos?'p':'n'}">${pos?'+':'-'}${amt}</div></div>`;
   }).join('');
 }
 function setF(el,f){document.querySelectorAll('.hf').forEach(b=>b.classList.remove('a'));el.classList.add('a');curF=f;renderHistory();}
@@ -1333,7 +1332,7 @@ async function loadGifts(){
   const list=document.getElementById('prof-gifts-list');if(!list)return;
   if(!gifts.length){list.innerHTML='<div class="empty"><span class="empty-i">📭</span><p>Подарков нет.<br>Купи в Магазине!</p></div>';return;}
   const grouped={};gifts.forEach(g=>{const k=g.detail||'Подарок';if(!grouped[k])grouped[k]={name:k,count:0,date:g.created_at};grouped[k].count++;});
-  list.innerHTML=Object.values(grouped).map(item=>`<div class="inv-item"><div class="inv-icon">🎁</div><div style="flex:1"><div class="inv-name">${item.name}</div><div class="inv-meta">Получен ${new Date(item.date*1000).toLocaleDateString('ru',{day:'numeric',month:'short'})}</div></div><div class="inv-qty">×${item.count}</div></div>`).join('');
+  list.innerHTML=Object.values(grouped).map(item=>`<div class="inv-item"><div class="inv-icon">🎁</div><div style="flex:1"><div class="inv-name">${escHtml(item.name)}</div><div class="inv-meta">Получен ${new Date(item.date*1000).toLocaleDateString('ru',{day:'numeric',month:'short'})}</div></div><div class="inv-qty">×${item.count}</div></div>`).join('');
 }
 async function activatePromo(){
   const code=(document.getElementById('promo-inp').value||'').trim().toUpperCase();
@@ -1362,7 +1361,8 @@ window.addEventListener('load',async()=>{
   const btn=document.querySelector(`[onclick*="'${tabParam}'"]`);
   if(btn)showPage(tabParam,btn,idx);else showPage('games',document.querySelectorAll('.nav-btn')[2],2);
   await initUser();
-  setInterval(loadUser,15000);
+  setInterval(()=>{ if(UID && !document.hidden) loadUser(); }, 10000);          // баланс: раз в 10 с, только пока приложение на экране
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && UID) loadUser(); });   // и сразу при возврате в приложение
   // Warm the shop's gift list + stickers in the background so it opens instantly, already animated
   const _prefetch=()=>{ if(typeof TL_prefetchShop==='function') TL_prefetchShop(); };
   if('requestIdleCallback' in window) requestIdleCallback(_prefetch,{timeout:4000});

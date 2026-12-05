@@ -306,3 +306,38 @@ async function TL_prefetchShop(){
 
 /* Запасной вариант для эмодзи-картинок: если файл не загрузился — показываем обычный эмодзи */
 function emoFallback(img,ch){try{var sp=document.createElement("span");sp.textContent=ch;img.replaceWith(sp);}catch(e){}}
+
+
+/* ── Экранирование пользовательских строк перед вставкой в innerHTML (имена игроков и т.п.) ── */
+window.escHtml=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+
+/* ── Плавный баланс: любое изменение числа в #r-bal / #prof-bal / [data-tl-bal] — счётчик + подсветка ──
+   Ничего менять в играх не нужно: следим за самим элементом. Первое значение (загрузка страницы) не анимируем. */
+(function(){
+  var css=document.createElement('style');
+  css.textContent='@keyframes tlUp{0%{text-shadow:0 0 0 rgba(74,222,128,0)}30%{text-shadow:0 0 14px rgba(74,222,128,.95);color:#4ADE80}100%{text-shadow:0 0 0 rgba(74,222,128,0)}}'+
+    '@keyframes tlDown{0%{text-shadow:0 0 0 rgba(255,84,112,0)}30%{text-shadow:0 0 14px rgba(255,84,112,.95);color:#FF5470}100%{text-shadow:0 0 0 rgba(255,84,112,0)}}'+
+    '.tl-up{animation:tlUp .9s ease}.tl-down{animation:tlDown .9s ease}';
+  (document.head||document.documentElement).appendChild(css);
+  function num(t){var n=parseInt(String(t).replace(/[^\d-]/g,''),10);return isNaN(n)?null:n;}
+  function watch(el){
+    if(!el||el._tlw||!window.MutationObserver)return; el._tlw=1;
+    var last=num(el.textContent),shown=last,raf=0,seen=false,mo;
+    function put(v){shown=v;el.textContent=v;mo.takeRecords();}      // своё изменение не считаем новым событием
+    mo=new MutationObserver(function(){
+      var now=num(el.textContent);
+      if(now===null){last=shown=null;return;}
+      if(!seen){seen=true;last=shown=now;return;}
+      if(now===last)return;
+      var from=shown==null?now:shown,to=now,t0=performance.now(),D=Math.min(900,350+Math.abs(to-from)/6);
+      last=to;cancelAnimationFrame(raf);
+      el.classList.remove('tl-up','tl-down');void el.offsetWidth;el.classList.add(to>from?'tl-up':'tl-down');
+      put(from);
+      (function f(n){var k=Math.min(1,(n-t0)/D);put(k>=1?to:Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)raf=requestAnimationFrame(f);})(t0);
+    });
+    mo.observe(el,{childList:true,characterData:true,subtree:true});
+  }
+  function init(){['r-bal','prof-bal'].forEach(function(id){watch(document.getElementById(id));});
+    var l=document.querySelectorAll('[data-tl-bal]');for(var i=0;i<l.length;i++)watch(l[i]);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();

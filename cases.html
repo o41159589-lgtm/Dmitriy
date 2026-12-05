@@ -137,6 +137,43 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--fu);min-heigh
 /* v25 · единый шрифт (как у кнопки «ПОСТАВИТЬ» в PVP): Nunito 900 */
 .fp-title{font-family:'Nunito',sans-serif!important;font-size:16px!important;font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase!important;font-style:normal!important}
 .spin-btn,.start-btn,.cashout-btn,.drop-btn,.go-btn,.main-btn,.open-btn,.bet-btn{font-family:'Nunito',sans-serif!important;font-size:20px!important;font-weight:900!important;letter-spacing:.5px!important;font-style:normal!important}
+/* ═══ v27 · визуал кейсов ═══ */
+.case-grid{gap:14px}
+.case-card{padding:20px 10px 14px;border-radius:26px}
+.case-card::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:linear-gradient(160deg,rgba(var(--ac),.9),transparent 38%,transparent 62%,rgba(var(--ac),.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.case-card .fl{position:absolute;bottom:-8px;z-index:0;width:6px;height:6px;border-radius:50%;background:rgb(var(--ac));box-shadow:0 0 9px rgb(var(--ac));opacity:0;animation:flt 4.8s linear infinite}
+@keyframes flt{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:.95}100%{transform:translateY(-200px) scale(1.1);opacity:0}}
+.cc-box,.cc-name,.cc-price,.cc-have{position:relative;z-index:1}
+.cc-name{font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;letter-spacing:.2px}
+.cc-tag{position:absolute;top:10px;left:10px;z-index:3;padding:3px 9px;border-radius:99px;font-family:'Nunito',sans-serif;font-size:10px;font-weight:900;letter-spacing:.6px;
+  color:#141414;background:linear-gradient(180deg,rgb(var(--ac)),rgba(var(--ac),.7));box-shadow:0 4px 12px rgba(var(--ac),.4)}
+.cc-box svg{overflow:visible}
+.cc-box .lid{transform-origin:14px 48px}
+.cc-box .rays{opacity:0;transform-origin:60px 46px}
+.cc-box.opening{animation:chShake .14s ease-in-out infinite!important;filter:drop-shadow(0 0 30px rgba(var(--ac),.9))}
+@keyframes chShake{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(2px,-2px) rotate(2deg)}}
+.cc-box.opening .lid{animation:lidPop .5s .45s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes lidPop{to{transform:rotate(-34deg) translateY(-5px)}}
+.cc-box.opening .rays{animation:raysIn .5s .5s ease forwards}
+@keyframes raysIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1.15)}}
+.case-hero .cc-box{width:50%}
+.case-hero h2{font-family:'Nunito',sans-serif;font-weight:900;font-size:26px;letter-spacing:.6px;text-transform:uppercase}
+.res-title{font-family:'Nunito',sans-serif;font-weight:900;font-size:30px;letter-spacing:.6px}
+.pool-meta{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+.pool-meta span{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;color:var(--muted2);background:rgba(255,255,255,.05);border:1px solid var(--border)}
+.pool-meta b{color:#fff;font-family:var(--fm)}.pool-meta img{width:12px;height:12px}
+.pool .pz{border-radius:16px}
+.reels-wrap{box-shadow:0 0 40px rgba(var(--ac),.18),inset 0 0 24px rgba(0,0,0,.6)}
+.res-card{position:relative;overflow-x:hidden}
+.res-card.win{border-color:rgba(74,222,128,.5);box-shadow:0 0 60px rgba(74,222,128,.22)}
+.res-card.big{border-color:rgba(255,201,77,.65);box-shadow:0 0 80px rgba(255,201,77,.38)}
+.res-card.lose{border-color:rgba(255,84,112,.35)}
+.cf-wrap{position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;overflow:hidden;z-index:0}
+.res-card>*:not(.cf-wrap){position:relative;z-index:1}
+.cf{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:cfall 1.9s ease-out forwards}
+@keyframes cfall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(480px) rotate(560deg);opacity:0}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 </head>
@@ -164,6 +201,7 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--fu);min-heigh
     <div class="case-hero" id="case-hero"></div>
     <div class="reels-wrap" id="reels-wrap"><div class="rptr"></div><div id="reels"></div></div>
     <div class="stag">// что может выпасть</div>
+    <div class="pool-meta" id="pool-meta"></div>
     <div class="pool" id="pool"></div>
     <div class="panel">
       <div class="stag" style="margin-bottom:9px">// сколько открыть</div>
@@ -175,7 +213,8 @@ html,body{background:var(--bg);color:var(--text);font-family:var(--fu);min-heigh
 </div>
 
 <div class="res" id="res" onclick="if(event.target===this)closeRes()">
-  <div class="res-card">
+  <div class="res-card" id="res-card">
+    <div class="cf-wrap" id="cf-wrap"></div>
     <div class="res-ico" id="res-ico">🎁</div>
     <div class="res-title" id="res-title"></div>
     <div class="res-total"><img src="assets/textures/coin.webp" alt=""><span id="res-total">0</span></div>
@@ -211,15 +250,20 @@ function goBack(){
 
 function chest(ac){
   const id='g'+Math.random().toString(36).slice(2,7);
+  const rays=[...Array(7)].map((_,i)=>`<rect x="58" y="-20" width="4" height="60" rx="2" fill="rgba(${ac},.55)" transform="rotate(${-90+i*30} 60 46)"/>`).join('');
   return `<svg viewBox="0 0 120 100" width="100%" height="100%"><defs>
     <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(${ac})"/><stop offset="1" stop-color="rgba(${ac},.45)"/></linearGradient>
-    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C3C3C"/><stop offset="1" stop-color="#141414"/></linearGradient></defs>
+    <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454545"/><stop offset="1" stop-color="#151515"/></linearGradient>
+    <radialGradient id="${id}r" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(${ac},.95)"/><stop offset="1" stop-color="rgba(${ac},0)"/></radialGradient></defs>
+    <ellipse cx="60" cy="93" rx="44" ry="6" fill="rgba(0,0,0,.45)"/>
+    <g class="rays"><circle cx="60" cy="46" r="42" fill="url(#${id}r)"/>${rays}</g>
     <rect x="14" y="44" width="92" height="46" rx="8" fill="url(#${id}b)" stroke="rgb(${ac})" stroke-width="2.5"/>
-    <path d="M14 48 Q14 16 60 16 Q106 16 106 48 Z" fill="url(#${id}b)" stroke="rgb(${ac})" stroke-width="2.5"/>
-    <rect x="14" y="44" width="92" height="5" fill="url(#${id}a)"/>
-    <rect x="30" y="20" width="5" height="68" fill="url(#${id}a)" opacity=".55"/><rect x="85" y="20" width="5" height="68" fill="url(#${id}a)" opacity=".55"/>
-    <rect x="52" y="38" width="16" height="24" rx="4" fill="url(#${id}a)"/><circle cx="60" cy="49" r="3" fill="#141414"/>
-    <path d="M26 30 Q30 25 38 24" stroke="rgba(255,255,255,.4)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+    <rect x="14" y="44" width="92" height="6" fill="url(#${id}a)"/>
+    <rect x="30" y="50" width="5" height="40" fill="url(#${id}a)" opacity=".55"/><rect x="85" y="50" width="5" height="40" fill="url(#${id}a)" opacity=".55"/>
+    <g class="lid"><path d="M14 48 Q14 16 60 16 Q106 16 106 48 Z" fill="url(#${id}b)" stroke="rgb(${ac})" stroke-width="2.5"/>
+      <rect x="30" y="20" width="5" height="28" fill="url(#${id}a)" opacity=".55"/><rect x="85" y="20" width="5" height="28" fill="url(#${id}a)" opacity=".55"/>
+      <path d="M26 30 Q30 25 38 24" stroke="rgba(255,255,255,.45)" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+    <rect x="52" y="38" width="16" height="24" rx="4" fill="url(#${id}a)"/><circle cx="60" cy="49" r="3" fill="#141414"/></svg>`;
 }
 
 function rarity(v,ref){
@@ -253,7 +297,10 @@ function renderList(){
     const price=c.currency==='keys'?`🔑 ${c.price} ключ`:`${COIN} ${c.price}`;
     const have=c.currency==='keys'?`<div class="cc-have">У тебя: <b>${INFO.keys}</b> ключ.</div>`:`<div class="cc-have">до ${c.max_qty} за раз</div>`;
     const ac=ACC[c.id]||'255,255,255';
+    const mx=Math.max(...c.prizes.map(p=>p.v)),tag=c.currency==='keys'?'БЕСПЛАТНО':`ДО ×${Math.round(mx/c.ref)}`;
+    const fl=[12,28,46,64,80].map((x,i)=>`<i class="fl" style="left:${x}%;animation-delay:${-i*.95}s"></i>`).join('');
     return `<div class="case-card" style="--ac:${ac}" onclick="openView('${c.id}')">
+      ${fl}<div class="cc-tag">${tag}</div>
       <div class="cc-box">${chest(ac)}</div>
       <div class="cc-name">${c.name}</div><div class="cc-price">${price}</div>${have}</div>`;
   }).join('');
@@ -277,6 +324,9 @@ function openView(id){
   const sp=[[18,16],[78,8],[10,58],[86,52],[30,84],[70,80]].map(([x,y],i)=>`<span class="sp" style="left:${x}%;top:${y}%;animation-delay:${i*.4}s">✦</span>`).join('');
   $('case-hero').innerHTML=`<div class="halo"></div>${sp}<div class="cc-box">${chest(ac)}</div><h2>${cur.name}</h2><p>${cur.desc}</p>`;
   $('pool').innerHTML=cur.prizes.slice().sort((a,b)=>a.v-b.v).map(p=>pzHTML(p.v,cur.ref,'',`<div class="pc">${p.chance}%</div>`)).join('');
+  const ev=cur.prizes.reduce((t,p)=>t+p.v*p.chance/100,0),mxv=Math.max(...cur.prizes.map(p=>p.v)),zero=cur.prizes.filter(p=>p.v===0).reduce((t,p)=>t+p.chance,0);
+  $('pool-meta').innerHTML=(cur.currency==='keys'?`<span>Средний приз <b>${ev.toFixed(1)}</b> ${COIN}</span>`:`<span>Средний возврат <b>${Math.round(ev/cur.ref*100)}%</b></span>`)
+    +`<span>Макс. приз <b>${mxv}</b> ${COIN}</span><span>Пусто <b>${Math.round(zero*10)/10}%</b></span>`;
   $('reels-wrap').classList.remove('on');$('reels').innerHTML='';
   $('v-list').classList.remove('on');vc.classList.add('on');
   buildQty();updSum();window.scrollTo(0,0);
@@ -358,9 +408,12 @@ async function openCase(){
   if(busy||!cur)return;
   busy=true;
   const btn=$('open-btn');btn.disabled=true;btn.textContent='ОТКРЫВАЕМ…';
+  const chestEl=$('case-hero').querySelector('.cc-box');
+  if(chestEl)chestEl.classList.add('opening');
   let d;
-  try{d=await post('/api/cases/open',{case:cur.id,qty});}catch(e){d=null;}
+  try{[d]=await Promise.all([post('/api/cases/open',{case:cur.id,qty}),new Promise(r=>setTimeout(r,1050))]);}catch(e){d=null;}
   if(!d||!d.ok){
+    if(chestEl)chestEl.classList.remove('opening');
     busy=false;toast((d&&d.error)||'Ошибка, попробуй ещё раз','err');haptic('error');
     await loadInfo();buildQty();updSum();return;
   }
@@ -388,6 +441,11 @@ function showResult(d){
   $('res-net').innerHTML=cur.currency==='keys'
     ?`потрачено 🔑 ${qty} · ${qty} ${qty===1?'открытие':'открытий'}`
     :`потрачено ${cost} 🪙 · итог <b class="${netCls}">${sign}${diff} 🪙</b>`;
+  const rc=$('res-card');rc.className='res-card '+(diff>0?(big?'big':'win'):diff<0?'lose':'');
+  const cw=$('cf-wrap');cw.innerHTML='';
+  if(diff>0){const cols=big?['255,201,77','255,236,160','255,255,255']:['74,222,128','255,201,77','185,140,255'];
+    for(let i=0;i<(big?46:28);i++){const e=document.createElement('i');e.className='cf';
+      e.style.cssText=`left:${Math.random()*100}%;background:rgb(${cols[i%cols.length]});animation-delay:${Math.random()*.5}s;animation-duration:${1.5+Math.random()*1.2}s`;cw.appendChild(e);}}
   countUp($('res-total'),total);
   $('res').classList.add('on');
 }
@@ -395,7 +453,7 @@ function countUp(el,to){
   const t0=performance.now(),D=Math.min(1200,300+to*3);
   (function f(n){const k=Math.min(1,(n-t0)/D);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);
 }
-function closeRes(){$('res').classList.remove('on');}
+function closeRes(){$('res').classList.remove('on');$('cf-wrap').innerHTML='';}
 
 (async function init(){
   const u=await get(`/api/user/${UID}`).catch(()=>null);

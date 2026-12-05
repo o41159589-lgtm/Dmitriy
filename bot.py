@@ -2,7 +2,7 @@
 TopLuck Casino Bot — aiogram 3.x + aiosqlite
 Полная версия с группой логов, командами и .env
 """
-import asyncio, time, logging, os, random, io, json, html as _html
+import re, asyncio, time, logging, os, random, io, json, html as _html
 import subprocess
 import sys
 from math import comb
@@ -230,6 +230,8 @@ async def log_withdraw_request(uid: int, name: str, gift_name: str, price: int,
         InlineKeyboardButton(text="✅ Выдано", callback_data=f"wd_done_{withdraw_id}_{uid}"),
         InlineKeyboardButton(text="❌ Отклонено", callback_data=f"wd_reject_{withdraw_id}_{uid}"),
     ]])
+    name, gift_name = _html.escape(name or ""), _html.escape(gift_name or "")
+    message_text = _html.escape(message_text) if message_text else message_text
     uname_info = "Аноним 🎭" if anonymous else f"{name} (ID: {uid})"
     await log(LOG_THREAD_WITHDRAW,
         f"📦 <b>Запрос на вывод подарка</b>\n"
@@ -245,6 +247,8 @@ async def log_withdraw_request(uid: int, name: str, gift_name: str, price: int,
 async def log_bot_gift(uid: int, name: str, gift_name: str, gift_emoji: str, price: int,
                        recipient_id: int, anonymous: bool, message_text: str):
     """Log auto-sent bot gift to the bot-withdraw thread."""
+    name, gift_name, gift_emoji = _html.escape(name or ""), _html.escape(gift_name or ""), _html.escape(gift_emoji or "")
+    message_text = _html.escape(message_text) if message_text else message_text
     uname_info = "Аноним 🎭" if anonymous else f"{name} (ID: {uid})"
     recip_info = f"себе (ID: {uid})" if recipient_id == uid else f"ID: <code>{recipient_id}</code>"
     await log(LOG_THREAD_WITHDRAW_BOT,
@@ -703,10 +707,18 @@ async def pre_checkout(query: PreCheckoutQuery):
 
 @dp.message(F.successful_payment)
 async def on_payment(message: Message):
-    pl = message.successful_payment.invoice_payload
+    sp = message.successful_payment
+    pl = sp.invoice_payload
     parts = pl.split("_")
     if parts[0] == "coins" and len(parts) == 3:
-        uid, amount = int(parts[1]), int(parts[2])
+        uid = int(parts[1])
+        if sp.currency != "XTR" or (message.from_user and message.from_user.id != uid):
+            logger.warning(f"[payment] отклонён: currency={sp.currency} from={getattr(message.from_user,'id',None)} payload={pl}")
+            return
+        if not await db.register_payment(sp.telegram_payment_charge_id):
+            logger.warning(f"[payment] повтор {sp.telegram_payment_charge_id} — пропущен")
+            return
+        amount = int(sp.total_amount)          # доверяем сумме от Telegram, а не payload
         coins = amount * 10  # 1 star = 10 coins
         nb = await db.add_to_balance(uid, coins)
         await db.add_history(uid, "deposit", coins, f"Пополнение через Stars ({amount} ⭐)")
@@ -767,8 +779,12 @@ async def api_ensure_user(req: web.Request):
     data = await req.json()
     uid = int(data.get("user_id", 0))
     if not uid: return web.json_response({"error":"no uid"}, status=400)
-    username   = str(data.get("username",""))
-    first_name = str(data.get("first_name",""))
+    username   = _clean_name(data.get("username", ""), 40)
+    first_name = _clean_name(data.get("first_name", ""), 64)
+    _sig = req.get("tg_user") or {}
+    if _sig and int(_sig.get("id", 0)) == uid:                  # данные из подписи Telegram, а не из тела запроса
+        username   = _clean_name(_sig.get("username", ""), 40)
+        first_name = _clean_name(_sig.get("first_name", ""), 64)
     # Check if user exists before ensure (to detect new registrations)
     existed = await db.get_user(uid)
     u = await db.ensure_user(uid, username, first_name)
@@ -1033,99 +1049,122 @@ async def api_gift_buy(req: web.Request):
     async with lock:
         return await _api_gift_buy_inner(req)
 
+async def _gift_info(gift_id: str):
+    """Цена/эмодзи подарка — ТОЛЬКО из каталога на сервере (раньше цену присылал клиент и её можно было занизить)."""
+    if gift_id == "random_nft":
+        return {"stars": 400, "emoji": "💎", "name": "Рандомный НФТ"}
+    gl = None
+    if _gifts_cache["data"] is not None and time.time() - _gifts_cache["ts"] < _GIFTS_TTL:
+        gl = _gifts_cache["data"]["gifts"]
+    else:
+        try: gl = await _fetch_gifts_list()
+        except Exception: gl = (_gifts_cache["data"] or {}).get("gifts") or []
+    for g in gl:
+        if str(g.get("id")) == gift_id:
+            em = g.get("emoji") or "🎁"
+            return {"stars": int(g.get("star_count") or 0), "emoji": em, "name": em}
+    return None
+
 async def _api_gift_buy_inner(req: web.Request):
-    data         = await req.json()
-    uid          = int(data.get("user_id", 0))
-    gift_id      = str(data.get("gift_id", ""))
-    star_count   = int(data.get("star_count", 0))
-    source       = str(data.get("source", "bot"))
-    recipient_id = int(data.get("recipient_id", uid))
-    anonymous    = bool(data.get("anonymous", False))
+    try:
+        data = await req.json()
+        uid = int(data.get("user_id", 0))
+        recipient_id = int(data.get("recipient_id") or uid)
+    except Exception:
+        return web.json_response({"error": "bad request"}, status=400)
+    gift_id   = str(data.get("gift_id", ""))[:200]
+    source    = str(data.get("source", "bot"))
+    anonymous = bool(data.get("anonymous", False))
     message_text = data.get("message")
-    sender_name  = data.get("sender_name", "Аноним")
-    gift_name    = str(data.get("gift_name", "Подарок"))
-    gift_emoji   = str(data.get("gift_emoji", "🎁"))
+    message_text = str(message_text).strip()[:255] if message_text else None
 
-    if not uid: return web.json_response({"error":"no uid"}, status=400)
+    if not uid or recipient_id <= 0: return web.json_response({"error": "bad request"}, status=400)
     u = await db.get_user(uid)
-    if not u: return web.json_response({"error":"user not found"}, status=404)
+    if not u: return web.json_response({"error": "user not found"}, status=404)
     if await db.is_banned(uid):
-        return web.json_response({"error":"⛔ Вы заблокированы."}, status=403)
-    price = star_count * 10  # 1 star = 10 coins
-    if price <= 0: return web.json_response({"error":"invalid price"}, status=400)
-    if u["balance"] < price:
-        return web.json_response({"error":"Недостаточно монет на балансе!"}, status=400)
+        return web.json_response({"error": "⛔ Вы заблокированы."}, status=403)
 
-    if source == "bot" and gift_id:
+    info = await _gift_info(gift_id) if gift_id else None
+    if not info or info["stars"] <= 0:
+        return web.json_response({"error": "❌ Этот подарок больше недоступен."}, status=400)
+    price = info["stars"] * 10           # 1 звезда = 10 монет
+    gift_emoji, gift_name = info["emoji"], info["name"]
+    _sig = req.get("tg_user") or {}
+    sender_name = None if anonymous else (_clean_name(_sig.get("first_name")) if int(_sig.get("id", 0)) == uid else "") or _clean_name(u.get("first_name"))
+    e_name, e_gift = _html.escape(sender_name or "?"), _html.escape(gift_name)
+
+    async def _refund():
+        try: await db.add_to_balance(uid, price)
+        except Exception as e: logger.error(f"gift refund failed uid={uid}: {e}")
+
+    if source == "bot" and gift_id != "random_nft":
         caption = None
         if message_text and message_text != "auto":
             caption = message_text[:255]
         elif not anonymous and sender_name:
             caption = f"От {sender_name} 🎁"
+        if await db.try_debit(uid, price) is None:             # списываем ДО отправки (реальные Stars бота)
+            return web.json_response({"error": "Недостаточно монет на балансе!"}, status=400)
         try:
             await bot.send_gift(user_id=recipient_id, gift_id=gift_id, text=caption)
         except TelegramForbiddenError:
-            return web.json_response({"error":"❌ Пользователь заблокировал бота. Монеты не списаны."}, status=400)
+            await _refund()
+            return web.json_response({"error": "❌ Пользователь заблокировал бота. Монеты не списаны."}, status=400)
         except TelegramBadRequest as e:
-            s = str(e).lower()
+            await _refund()
+            s_ = str(e).lower()
             fire_log(log_error("api_gift_buy/bot", str(e)))
-            if "not enough stars" in s or "insufficient" in s or "STARGIFT_USAGE_LIMITED" in str(e):
-                return web.json_response({"error":"⚠️ У бота недостаточно звёзд. Монеты не списаны."}, status=400)
-            if "gift_id_invalid" in s or "invalid gift" in s:
-                return web.json_response({"error":"❌ Этот подарок больше недоступен. Монеты не списаны."}, status=400)
-            return web.json_response({"error":f"❌ Ошибка: {str(e)}"}, status=400)
+            if "not enough stars" in s_ or "insufficient" in s_ or "STARGIFT_USAGE_LIMITED" in str(e):
+                return web.json_response({"error": "⚠️ У бота недостаточно звёзд. Монеты не списаны."}, status=400)
+            if "gift_id_invalid" in s_ or "invalid gift" in s_:
+                return web.json_response({"error": "❌ Этот подарок больше недоступен. Монеты не списаны."}, status=400)
+            return web.json_response({"error": "❌ Не удалось отправить подарок. Монеты не списаны."}, status=400)
         except Exception as e:
+            await _refund()
             fire_log(log_error("api_gift_buy/bot/unexpected", str(e)))
-            return web.json_response({"error":f"❌ Ошибка: {str(e)}"}, status=500)
+            return web.json_response({"error": "❌ Ошибка сервера. Монеты не списаны."}, status=500)
 
-        new_bal = await db.add_to_balance(uid, -price)
+        new_bal = int((await db.get_user(uid) or {}).get("balance", 0))
         await db.add_history(uid, "gift_sent", price, f"Подарок → {recipient_id}: {gift_emoji} (⭐{price})")
-        # Log to bot-gifts thread
-        u2 = await db.get_user(uid)
-        uname = u2.get("first_name", "?") if u2 else "?"
+        uname = (await db.get_user(uid) or {}).get("first_name", "?")
         _bg_name = gift_name if gift_name.startswith(gift_emoji) else f"{gift_emoji} {gift_name}"
         fire_log(log_bot_gift(uid, sender_name or uname, _bg_name, gift_emoji, price,
                               recipient_id, anonymous, message_text))
-        return web.json_response({"ok":True,"new_balance":new_bal})
+        return web.json_response({"ok": True, "new_balance": new_bal})
 
-    else:
-        # Owner gift
-        if recipient_id != uid:
-            try:
-                await bot.send_chat_action(chat_id=recipient_id, action="typing")
-            except TelegramForbiddenError:
-                return web.json_response({"error":"❌ Получатель заблокировал бота. Монеты не списаны."}, status=400)
-            except Exception: pass
-
-        new_bal = await db.add_to_balance(uid, -price)
-        await db.add_history(uid, "gift_sent", price, f"Заявка владельцу: {gift_emoji} {gift_name} (⭐{price})")
-
-        withdraw_id = str(int(time.time()))
-        # Avoid double emoji: if gift_name starts with gift_emoji, don't prepend again
-        _display_name = gift_name if gift_name.startswith(gift_emoji) else f"{gift_emoji} {gift_name}"
-        fire_log(log_withdraw_request(uid, sender_name or "?", _display_name,
-                                       price, recipient_id, anonymous, message_text, withdraw_id))
-
-        # Notify admins directly too
-        sender_info = "Аноним 🎭" if anonymous else f"{sender_name} (ID: {uid})"
-        for admin_id in ADMIN_IDS:
-            try:
-                await bot.send_message(admin_id,
-                    f"📦 <b>Заявка на подарок</b>\n"
-                    f"Покупатель: {sender_info}\n"
-                    f"Подарок: {gift_emoji} <b>{gift_name}</b> ({price} ⭐)\n"
-                    f"Получатель: <code>{recipient_id}</code>",
-                    parse_mode="HTML")
-            except Exception: pass
-
+    # Подарок от владельца (заявка на ручную выдачу)
+    if recipient_id != uid:
         try:
-            await bot.send_message(uid,
-                f"📨 <b>Заявка принята!</b>\n\nВы заказали: {gift_emoji} <b>{gift_name}</b> ({price} ⭐)\n"
-                f"Владелец получил уведомление.",
+            await bot.send_chat_action(chat_id=recipient_id, action="typing")
+        except TelegramForbiddenError:
+            return web.json_response({"error": "❌ Получатель заблокировал бота. Монеты не списаны."}, status=400)
+        except Exception: pass
+    new_bal = await db.try_debit(uid, price)
+    if new_bal is None:
+        return web.json_response({"error": "Недостаточно монет на балансе!"}, status=400)
+    await db.add_history(uid, "gift_sent", price, f"Заявка владельцу: {gift_emoji} {gift_name} (⭐{price})")
+
+    withdraw_id = str(int(time.time()))
+    _display_name = gift_name if gift_name.startswith(gift_emoji) else f"{gift_emoji} {gift_name}"
+    fire_log(log_withdraw_request(uid, sender_name or "?", _display_name,
+                                  price, recipient_id, anonymous, message_text, withdraw_id))
+    sender_info = "Аноним 🎭" if anonymous else f"{e_name} (ID: {uid})"
+    for admin_id in ADMIN_IDS:
+        try:
+            await bot.send_message(admin_id,
+                f"📦 <b>Заявка на подарок</b>\n"
+                f"Покупатель: {sender_info}\n"
+                f"Подарок: {gift_emoji} <b>{e_gift}</b> ({price} ⭐)\n"
+                f"Получатель: <code>{recipient_id}</code>",
                 parse_mode="HTML")
         except Exception: pass
-
-        return web.json_response({"ok":True,"new_balance":new_bal})
+    try:
+        await bot.send_message(uid,
+            f"📨 <b>Заявка принята!</b>\n\nВы заказали: {gift_emoji} <b>{e_gift}</b> ({price} ⭐)\n"
+            f"Владелец получил уведомление.",
+            parse_mode="HTML")
+    except Exception: pass
+    return web.json_response({"ok": True, "new_balance": new_bal})
 
 EURO_MULT = {"red":2,"black":2,"green":14,"even":2,"odd":2,"low":2,"high":2,
              "dozen1":3,"dozen2":3,"dozen3":3,"col1":3,"col2":3,"col3":3}
@@ -1156,13 +1195,17 @@ async def api_spin(req: web.Request):
     # bets: [{type, amount}, ...] — supports multiple simultaneous bet types.
     # Falls back to the old single bet/bet_type shape for backward compatibility.
     raw_bets = data.get("bets")
-    if not raw_bets:
-        raw_bets = [{"type": data.get("bet_type",""), "amount": int(data.get("bet",0))}]
-    bets = []
-    for b in raw_bets:
-        bt, amt = b.get("type",""), int(b.get("amount",0))
-        if bt in EURO_MULT and amt > 0:
-            bets.append({"type": bt, "amount": amt})
+    try:
+        if not isinstance(raw_bets, list) or not raw_bets:
+            raw_bets = [{"type": data.get("bet_type",""), "amount": int(data.get("bet",0))}]
+        bets = []
+        for b in raw_bets[:13]:
+            if not isinstance(b, dict): continue
+            bt, amt = b.get("type",""), int(b.get("amount",0))
+            if bt in EURO_MULT and 0 < amt <= 10**9:
+                bets.append({"type": bt, "amount": amt})
+    except Exception:
+        return web.json_response({"error":"bad bets"}, status=400)
     if not bets:
         return web.json_response({"error":"Выберите тип ставки!"}, status=400)
 
@@ -1252,7 +1295,13 @@ async def api_gta_bet(req: web.Request):
     if lobby["status"] != "open": return web.json_response({"error":"lobby not open"}, status=400)
     if await db.try_debit(uid, amount) is None:
         return web.json_response({"error":"invalid amount"}, status=400)
-    await db.place_gta_bet(lobby["id"], uid, amount)
+    try:
+        _placed = await db.place_gta_bet(lobby["id"], uid, amount)
+    except Exception:
+        _placed = False
+    if not _placed:                                              # лобби успело закрыться — возвращаем ставку
+        await db.add_to_balance(uid, amount)
+        return web.json_response({"error": "Раунд уже начался — попробуй ещё раз"}, status=409)
     # History recorded after spin result (win or lose), not during betting
     bets = await db.get_lobby_bets(lobby["id"])
     unique = len({b["user_id"] for b in bets})
@@ -1373,7 +1422,10 @@ async def api_mines_start(req: web.Request):
     if await db.is_banned(uid): return web.json_response({"error": "⛔ Вы заблокированы."}, status=403)
     if u["balance"] < bet: return web.json_response({"error": "Недостаточно монет"}, status=400)
 
-    # Cancel any existing game (forfeit)
+    new_bal = await db.try_debit(uid, bet)
+    if new_bal is None: return web.json_response({"error": "Недостаточно монет"}, status=400)
+
+    # Незавершённая прошлая игра считается проигранной (только после успешного списания новой ставки)
     if uid in active_mines:
         await db.add_history(uid, "lose", active_mines[uid]["bet"],
             f"Мины: незавершённая игра (брошена)")
@@ -1381,11 +1433,8 @@ async def api_mines_start(req: web.Request):
 
     # Generate bomb positions
     positions = list(range(25))
-    random.shuffle(positions)
+    _rng.shuffle(positions)
     bomb_set = set(positions[:bombs])
-
-    new_bal = await db.try_debit(uid, bet)
-    if new_bal is None: return web.json_response({"error": "Недостаточно монет"}, status=400)
     game_id = str(int(time.time() * 1000))
 
     active_mines[uid] = {
@@ -1636,6 +1685,37 @@ def _api_game_key(path: str, body: dict):
 # API, доступные во время техработ (всё остальное блокируется для обычных игроков)
 _MAINT_API_OK = ("/api/admin/", "/api/dev/", "/api/user/", "/api/ensure_user")
 
+# ── Лимиты запросов и per-user лок на денежных эндпоинтах ──
+from collections import deque as _deque
+_rl_hits: dict = {}
+def _rate_ok(key, limit: int, window: float) -> bool:
+    now = time.monotonic()
+    q = _rl_hits.get(key)
+    if q is None:
+        if len(_rl_hits) > 20000:                                   # чистим старые ключи
+            for k in [k for k, v in _rl_hits.items() if not v or now - v[-1] > 600]:
+                _rl_hits.pop(k, None)
+        q = _rl_hits[key] = _deque()
+    while q and now - q[0] > window: q.popleft()
+    if len(q) >= limit: return False
+    q.append(now); return True
+
+_uid_locks: dict[int, asyncio.Lock] = {}
+def _uid_lock(uid: int) -> asyncio.Lock:
+    if len(_uid_locks) > 5000:
+        for k in [k for k, l in _uid_locks.items() if not l.locked()]: _uid_locks.pop(k, None)
+    return _uid_locks.setdefault(int(uid), asyncio.Lock())
+
+# Эндпоинты, меняющие баланс/состояние игры: выполняем строго по одному на игрока (нет гонок
+# «двойной кешаут», «два старта подряд», «ставка в закрывающееся лобби»).
+_LOCKED_PREFIXES = ("/api/spin", "/api/mines/start", "/api/mines/reveal", "/api/mines/cashout",
+                    "/api/tower/", "/api/blackjack/", "/api/rocket/", "/api/plinko/", "/api/cases/open",
+                    "/api/gta/bet", "/api/gift/buy", "/api/promo/", "/api/tasks/complete", "/api/daily/claim")
+
+def _clean_name(v, n: int = 64) -> str:
+    v = "".join(ch for ch in str(v or "") if ch.isprintable())
+    return v.strip()[:n]
+
 @web.middleware
 async def guard_middleware(req: web.Request, handler):
     path = req.path
@@ -1659,15 +1739,25 @@ async def guard_middleware(req: web.Request, handler):
     _tg_user = validate_init_data_user(req.headers.get("X-Tg-Init-Data", ""), BOT_TOKEN)
     tg_uid = int(_tg_user["id"]) if _tg_user else None
     req["tg_uid"] = tg_uid
+    req["tg_user"] = _tg_user or {}
+    _ip = (req.headers.get("X-Forwarded-For") or req.remote or "?").split(",")[0].strip()[:45]
     if _tg_user and _tg_user.get("photo_url") and _photo_seen.get(tg_uid) != _tg_user["photo_url"]:
         _photo_seen[tg_uid] = _tg_user["photo_url"]           # аватарка из подписанных данных Telegram — для админки
         asyncio.create_task(db.set_photo_url(tg_uid, _tg_user["photo_url"]))
     is_staff = bool(tg_uid) and (tg_uid in ADMIN_IDS or tg_uid in DEV_IDS)
 
+    if path == "/api/notify_not_telegram":                       # публичный, шлёт сообщение владельцу — режем спам
+        if not _rate_ok(("nt", _ip), 3, 600) or not _rate_ok(("nt", "*"), 30, 600):
+            return web.json_response({"ok": False}, status=429)
     if path in _PUBLIC_API or path.startswith("/api/sticker/") or path.startswith("/api/gift_media/"):
+        if not _rate_ok(("pub", _ip), 900, 60):
+            return web.json_response({"error": "Слишком много запросов"}, status=429)
         return await handler(req)
     if not tg_uid:
         return web.json_response({"error": "unauthorized"}, status=401)
+    if not is_staff:
+        if not _rate_ok(("u", tg_uid), 900, 60) or (req.method == "POST" and path.startswith(_LOCKED_PREFIXES) and not _rate_ok(("m", tg_uid), 300, 60)):
+            return web.json_response({"error": "Слишком много запросов, подожди секунду"}, status=429)
 
     if path.startswith("/api/admin/") or path.startswith("/api/dev/"):
         if not is_staff:
@@ -1702,6 +1792,9 @@ async def guard_middleware(req: web.Request, handler):
         if game and game in st["disabled_games"]:
             return web.json_response({"error": "Игра временно закрыта",
                                       "maintenance": True, "game": game}, status=503)
+    if req.method == "POST" and path.startswith(_LOCKED_PREFIXES):      # GET-опросы (rocket/state, mines/status) не блокируем
+        async with _uid_lock(tg_uid):
+            return await handler(req)
     return await handler(req)
 
 async def api_admin_get_global_luck(req):
@@ -1742,7 +1835,8 @@ async def api_admin_set_balance(req):
         return web.json_response({"error":f"invalid params:{e}"}, status=400)
     if uid <= 0 or new_bal < 0: return web.json_response({"error":"invalid uid or balance"}, status=400)
     incognito = bool(data.get("incognito", False))
-    await db.set_balance(uid, new_bal)
+    old = await db.set_balance(uid, new_bal)          # реальный баланс на момент записи (а не устаревшее значение из админки)
+    logger.info(f"[admin] set_balance by={_actor_uid(req)} uid={uid} {old}->{new_bal}")
     delta = new_bal - old
     if delta > 0:
         await db.add_history(uid, "deposit", delta, "Пополнение администратором")
@@ -2573,7 +2667,11 @@ async def api_promo_activate(req):
         return web.json_response({"error": "❌ Вы уже активировали этот промокод"}, status=400)
 
     reward = promo["reward"]
-    await db.activate_promo(uid, code, reward)
+    _st = await db.activate_promo(uid, code, reward)             # финальная атомарная проверка (гонки)
+    if _st != "ok":
+        _msg = {"used": "❌ Вы уже активировали этот промокод", "exhausted": "❌ Промокод исчерпан",
+                "expired": "❌ Промокод истёк", "missing": "❌ Промокод не найден"}.get(_st, "❌ Не удалось активировать")
+        return web.json_response({"error": _msg}, status=400)
     new_bal = await db.add_to_balance(uid, reward)
     await db.add_history(uid, "promo", reward,
         f"Промокод: {code} ({'+' if reward>=0 else ''}{reward} 🪙)")
@@ -2605,6 +2703,27 @@ async def api_tasks(req: web.Request):
         "tasks": [{**t, "completed": t["id"] in done} for t in tasks]
     })
 
+_TASK_CH_RE = re.compile(r"^(?:https?://)?(?:t\.me/|telegram\.me/)?@?([A-Za-z][A-Za-z0-9_]{4,31})/?(?:\?.*)?$")
+
+async def _verify_task(uid: int, task: dict):
+    """(ok, сообщение). Для заданий «вступить в канал» реально проверяем членство через Bot API.
+    Если проверить нельзя (приватная ссылка, бот не админ канала) — не блокируем, но пишем предупреждение."""
+    if str(task.get("type", "")) != "channel":
+        return True, ""
+    m = _TASK_CH_RE.match(str(task.get("target", "")).strip())
+    if not m:
+        return True, ""
+    try:
+        cm = await bot.get_chat_member("@" + m.group(1), uid)
+    except Exception as e:
+        logger.warning(f"[task verify] не удалось проверить @{m.group(1)}: {e}")
+        return True, ""
+    st = str(getattr(cm, "status", ""))
+    st = st.split(".")[-1].lower()
+    if st in ("creator", "administrator", "member") or (st == "restricted" and getattr(cm, "is_member", False)):
+        return True, ""
+    return False, "Сначала вступи в канал, потом нажми «Забрать»"
+
 async def api_task_complete(req: web.Request):
     data    = await req.json()
     uid     = int(data.get("user_id", 0))
@@ -2614,6 +2733,11 @@ async def api_task_complete(req: web.Request):
     task = await db.get_task(task_id)
     if not task or not task["active"]:
         return web.json_response({"error": "task not found"}, status=404)
+    if await db.is_banned(uid):
+        return web.json_response({"error": "⛔ Вы заблокированы."}, status=403)
+    ok_, why = await _verify_task(uid, task)
+    if not ok_:
+        return web.json_response({"error": why}, status=400)
     newly_done = await db.complete_task(uid, task_id)
     if not newly_done:
         return web.json_response({"error": "already completed"}, status=409)
@@ -2710,8 +2834,8 @@ async def api_notify_not_telegram(req: web.Request):
         except Exception as e:
             logger.warning(f"notify_not_telegram send failed: {e}")
         return web.json_response({"ok": True})
-    except Exception as e:
-        return web.json_response({"ok": False, "error": str(e)})
+    except Exception:
+        return web.json_response({"ok": False})
 
 
 

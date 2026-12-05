@@ -267,13 +267,18 @@ async def get_all_users_by_join():
     return rows
 
 
-async def set_balance(uid: int, val):
+async def set_balance(uid: int, val) -> int:
+    """Устанавливает баланс и возвращает ПРЕДЫДУЩЕЕ значение (читается под тем же локом)."""
     val = _clamp(_to_int(val))
     async with _tx() as db:
+        async with db.execute("SELECT balance FROM users WHERE user_id=?", (uid,)) as cur:
+            row = await cur.fetchone()
+        old = _to_int(row[0]) if row else 0
         await db.execute(
             "UPDATE users SET balance=? WHERE user_id=?",
             (str(val), uid))
         await db.commit()
+        return old
 
 
 async def add_to_balance(uid: int, delta) -> int:
@@ -438,8 +443,14 @@ async def get_lobby_bets(lid: int):
     return await _rows(db, "SELECT * FROM gta_bets WHERE lobby_id=? ORDER BY id ASC", (lid,))
 
 
-async def place_gta_bet(lid: int, uid: int, amount: int):
+async def place_gta_bet(lid: int, uid: int, amount: int) -> bool:
+    """Ставка в PVP-лобби. False — лобби уже не принимает ставки (началось вращение/закрыто):
+    тогда вызывающий обязан вернуть монеты игроку."""
     async with _tx() as db:
+        async with db.execute("SELECT status FROM gta_lobbies WHERE id=?", (lid,)) as cur:
+            st = await cur.fetchone()
+        if not st or st[0] != "open":
+            return False
         async with db.execute(
             "SELECT id,amount FROM gta_bets WHERE lobby_id=? AND user_id=?", (lid, uid)
         ) as cur:
@@ -452,6 +463,7 @@ async def place_gta_bet(lid: int, uid: int, amount: int):
                 (lid, uid, amount, time.time()))
         await db.execute("UPDATE gta_lobbies SET pot=pot+? WHERE id=?", (amount, lid))
         await db.commit()
+        return True
 
 
 async def set_lobby_deadline(lid: int, deadline: float):
@@ -759,17 +771,25 @@ async def has_activated_promo(uid: int, code: str) -> bool:
         return (await cur.fetchone()) is not None
 
 
-async def activate_promo(uid: int, code: str, reward: int):
+async def activate_promo(uid: int, code: str, reward: int) -> str:
+    """Атомарная активация промокода (одна на игрока, лимит использований не превышается даже при
+    параллельных запросах). Возвращает: ok | missing | expired | exhausted | used."""
     async with _tx() as db:
-        await db.execute(
-            "INSERT OR IGNORE INTO promo_activations(code,user_id,amount_received,activated_at)"
-            " VALUES(?,?,?,?)",
+        async with db.execute("SELECT uses_left, expires_at FROM promo_codes WHERE code=?", (code,)) as cur:
+            p = await cur.fetchone()
+        if not p: return "missing"
+        if p[1] is not None and p[1] < time.time(): return "expired"
+        if p[0] is not None and p[0] <= 0: return "exhausted"
+        cur = await db.execute(
+            "INSERT OR IGNORE INTO promo_activations(code,user_id,amount_received,activated_at) VALUES(?,?,?,?)",
             (code, uid, reward, time.time()))
+        if cur.rowcount == 0:
+            return "used"
         await db.execute(
             "UPDATE promo_codes SET total_activations=total_activations+1,"
-            " uses_left=CASE WHEN uses_left IS NOT NULL THEN uses_left-1 ELSE NULL END"
-            " WHERE code=?", (code,))
+            " uses_left=CASE WHEN uses_left IS NOT NULL THEN uses_left-1 ELSE NULL END WHERE code=?", (code,))
         await db.commit()
+        return "ok"
 
 
 async def get_promo_activations(code: str):
@@ -1178,3 +1198,18 @@ async def migrate_mines_cap():
         return
     await _set_setting("mines_max_mult", "7.0")
     await _set_setting("mines_cap_v7", "1")
+
+
+# ── Платежи Stars: защита от повторного начисления ──────────────────────
+_payments_ready = False
+async def register_payment(charge_id: str) -> bool:
+    """True — платёж новый (можно начислять). False — этот charge_id уже обработан."""
+    global _payments_ready
+    async with _tx() as db:
+        if not _payments_ready:
+            await db.execute("CREATE TABLE IF NOT EXISTS processed_payments (charge_id TEXT PRIMARY KEY, created_at REAL)")
+            _payments_ready = True
+        if not charge_id: return True
+        cur = await db.execute("INSERT OR IGNORE INTO processed_payments(charge_id,created_at) VALUES(?,?)", (charge_id, time.time()))
+        await db.commit()
+        return cur.rowcount > 0
