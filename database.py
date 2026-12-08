@@ -47,6 +47,8 @@ async def _get_conn() -> aiosqlite.Connection:
                 await conn.execute("PRAGMA synchronous=NORMAL")
                 await conn.execute("PRAGMA busy_timeout=30000")
                 await conn.execute("PRAGMA foreign_keys=ON")
+                await conn.execute("PRAGMA cache_size=-32000")      # ~32 МБ кеша страниц
+                await conn.execute("PRAGMA temp_store=MEMORY")
                 await conn.commit()
                 _db = conn
     return _db
@@ -212,6 +214,18 @@ async def init_db():
     ]:
         await db.execute(
             "INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)", (key, default))
+    # Индексы: без них история игрока, лента активности и логи делали полный перебор таблиц (растут с каждой игрой)
+    for stmt in (
+        "CREATE INDEX IF NOT EXISTS idx_history_user    ON history(user_id, created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_history_created ON history(created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_glogs_cat       ON glogs(category, created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_glogs_created   ON glogs(created_at)",
+        "CREATE INDEX IF NOT EXISTS idx_gta_bets_lobby  ON gta_bets(lobby_id)",
+        "CREATE INDEX IF NOT EXISTS idx_gta_lobby_state ON gta_lobbies(status, closed_at)",
+        "CREATE INDEX IF NOT EXISTS idx_users_created   ON users(created_at)",
+    ):
+        try: await db.execute(stmt)
+        except Exception: pass
     await db.commit()
 
 
@@ -476,6 +490,57 @@ async def set_lobby_spinning(lid: int):
     async with _tx() as db:
         await db.execute("UPDATE gta_lobbies SET status='spinning' WHERE id=?", (lid,))
         await db.commit()
+
+
+async def begin_spin(lid: int) -> bool:
+    """open -> spinning одной атомарной операцией. После этого place_gta_bet ставки уже не принимает,
+    значит набор ставок и банк финальные. False — лобби уже взял другой запуск."""
+    async with _tx() as db:
+        cur = await db.execute("UPDATE gta_lobbies SET status='spinning' WHERE id=? AND status='open'", (lid,))
+        await db.commit()
+        return cur.rowcount > 0
+
+
+async def settle_lobby(lid: int, wid: int, payout: int, commission: int) -> bool:
+    """Закрытие лобби + выплата победителю в ОДНОЙ транзакции: нельзя выплатить дважды или закрыть без выплаты."""
+    async with _tx() as db:
+        cur = await db.execute(
+            "UPDATE gta_lobbies SET status='done',winner_id=?,commission=?,closed_at=? WHERE id=? AND status='spinning'",
+            (wid, commission, time.time(), lid))
+        if cur.rowcount == 0:
+            return False
+        async with db.execute("SELECT balance FROM users WHERE user_id=?", (wid,)) as c:
+            row = await c.fetchone()
+        nb = _clamp(_to_int(row[0] if row else 0) + int(payout))
+        await db.execute("UPDATE users SET balance=? WHERE user_id=?", (str(nb), wid))
+        await db.commit()
+        return True
+
+
+async def cancel_lobby(lid: int):
+    """Отмена лобби с возвратом всех ставок (одна транзакция). [(uid, amount)] или None, если лобби уже закрыто."""
+    async with _tx() as db:
+        cur = await db.execute(
+            "UPDATE gta_lobbies SET status='cancelled',winner_id=NULL,commission=0,closed_at=? "
+            "WHERE id=? AND status IN ('open','spinning')", (time.time(), lid))
+        if cur.rowcount == 0:
+            return None
+        async with db.execute("SELECT user_id, SUM(amount) FROM gta_bets WHERE lobby_id=? GROUP BY user_id", (lid,)) as c:
+            rows = await c.fetchall()
+        out = []
+        for u_, amt in rows:
+            async with db.execute("SELECT balance FROM users WHERE user_id=?", (u_,)) as c2:
+                r = await c2.fetchone()
+            nb = _clamp(_to_int(r[0] if r else 0) + int(amt))
+            await db.execute("UPDATE users SET balance=? WHERE user_id=?", (str(nb), u_))
+            out.append((int(u_), int(amt)))
+        await db.commit()
+        return out
+
+
+async def get_unfinished_lobbies():
+    db = await _get_conn()
+    return await _rows(db, "SELECT * FROM gta_lobbies WHERE status IN ('open','spinning') ORDER BY id ASC", ())
 
 
 async def close_lobby(lid: int, winner_id: int, commission: int):
@@ -940,8 +1005,18 @@ async def _get_setting_str(key: str, default: str = "") -> str:
         return str(row[0]) if row and row[0] is not None else default
 
 
+_site_cache = {"ts": 0.0, "v": None}
+
 async def get_site_status() -> dict:
-    """{'maintenance': bool, 'message': str, 'disabled_games': [keys]}"""
+    """{'maintenance': bool, 'message': str, 'disabled_games': [keys]}. Кеш 2 с: функция вызывается на КАЖДЫЙ запрос."""
+    c = _site_cache
+    if c["v"] is not None and time.monotonic() - c["ts"] < 2.0:
+        return {**c["v"], "disabled_games": list(c["v"]["disabled_games"])}
+    v = await _get_site_status_uncached()
+    c["v"], c["ts"] = v, time.monotonic()
+    return {**v, "disabled_games": list(v["disabled_games"])}
+
+async def _get_site_status_uncached() -> dict:
     maint = (await _get_setting_str("maintenance", "0")) == "1"
     msg = await _get_setting_str("maintenance_msg", "")
     try:
@@ -955,6 +1030,7 @@ async def get_site_status() -> dict:
 
 
 async def set_site_status(maintenance=None, message=None, disabled_games=None):
+    _site_cache["v"] = None          # сброс кеша — изменение видно сразу
     if maintenance is not None:
         await _set_setting("maintenance", "1" if maintenance else "0")
     if message is not None:
@@ -1213,3 +1289,21 @@ async def register_payment(charge_id: str) -> bool:
         cur = await db.execute("INSERT OR IGNORE INTO processed_payments(charge_id,created_at) VALUES(?,?)", (charge_id, time.time()))
         await db.commit()
         return cur.rowcount > 0
+
+
+async def prune_glogs(days: int = 30) -> int:
+    """Удаляет технические логи старше N дней (история игр НЕ трогается — по ней считается статистика)."""
+    async with _tx() as db:
+        cur = await db.execute("DELETE FROM glogs WHERE created_at < ?", (time.time() - days * 86400,))
+        await db.commit()
+        n = cur.rowcount
+        try: await db.execute("PRAGMA optimize")
+        except Exception: pass
+        return n
+
+
+async def snapshot(dst: str):
+    """Согласованный снимок БД (VACUUM INTO) — копирование файла при WAL могло дать неполный/битый бэкап."""
+    async with _tx() as db:
+        await db.commit()
+        await db.execute("VACUUM INTO ?", (dst,))

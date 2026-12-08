@@ -751,6 +751,7 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
 #page-home .pc-btns{margin-top:6px}
 #page-home .pc-btn{display:inline-flex;align-items:center;gap:6px;margin:4px 6px 0 0;padding:8px 14px;border-radius:12px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;text-decoration:none;color:rgb(var(--ac))!important;background:rgba(var(--ac),.13);border:1px solid rgba(var(--ac),.4)}
 #page-home .pc-btn:active{transform:scale(.96)}
+#page-home .home-foot{margin:14px 16px 8px;padding:10px 14px;text-align:center;font-family:'Nunito',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.2px;color:var(--muted2,#A8A8A8);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px}
 </style>
 <link rel="preload" as="image" href="assets/textures/logo.webp">
 <script src="coin.js" defer></script>
@@ -824,7 +825,7 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
       </div>
       <div class="gc" style="--ac:255,150,60">
         <div class="gc-top" onclick="togglePerson('r-gta')"><span class="gc-ic"><img class="emo" src="assets/emoji/pvp.webp" alt="" draggable="false" onerror="emoFallback(this,'🏎️')"></span><div class="gc-t"><b>PVP</b><span>PvP · один общий банк</span></div><span class="ap-arr" id="arr-r-gta">›</span></div>
-        <div class="ap-content" id="cnt-r-gta"><div class="gc-chips"><i>👥 от 2 игроков</i><i>⏱ 15 сек отсчёт</i><i>Комиссия 3–8%</i></div><p>Все игроки лобби кладут монеты в общий банк, победителя выбирает колесо. Шанс победы равен доле твоей ставки в банке — чем больше ставка, тем выше шанс забрать всё.</p><p>Комиссия казино зависит от банка: до 500 — <b>3%</b>, до 2000 — <b>5%</b>, больше — <b>8%</b>. Победитель получает банк за вычетом комиссии.</p></div>
+        <div class="ap-content" id="cnt-r-gta"><div class="gc-chips"><i>👥 от 2 игроков</i><i>⏱ 15 сек отсчёт</i><i>Комиссия 3–8%</i></div><p>Все игроки лобби кладут монеты в общий банк, а колесо выбирает одного победителя, который забирает банк за вычетом комиссии.</p><p>Комиссия казино зависит от банка: до 500 — <b>3%</b>, до 2000 — <b>5%</b>, больше — <b>8%</b>.</p></div>
       </div>
       <div class="gc" style="--ac:60,200,120">
         <div class="gc-top" onclick="togglePerson('r-blackjack')"><span class="gc-ic"><img class="emo" src="assets/emoji/blackjack.webp" alt="" draggable="false" onerror="emoFallback(this,'🃏')"></span><div class="gc-t"><b>Блэкджек</b><span>21 против дилера · блэкджек 6:5</span></div><span class="ap-arr" id="arr-r-blackjack">›</span></div>
@@ -832,13 +833,14 @@ input:checked + .toggle-slider{background:linear-gradient(135deg,#2F80ED,#1F5FD0
       </div>
       <div class="gc" style="--ac:225,100,255">
         <div class="gc-top" onclick="togglePerson('r-plinko')"><span class="gc-ic"><img class="emo" src="assets/emoji/plinko.webp" alt="" draggable="false" onerror="emoFallback(this,'🟣')"></span><div class="gc-t"><b>Plinko</b><span>8 рядов · 9 слотов · до ×10</span></div><span class="ap-arr" id="arr-r-plinko">›</span></div>
-        <div class="ap-content" id="cnt-r-plinko"><div class="gc-chips"><i>🟣 9 слотов</i><i>Край ×10</i><i>Центр ×0.3</i></div><div class="gc-pl"><b class="x3">10</b><b class="x3">2.5</b><b class="x2">1.2</b><b class="x1">0.7</b><b class="x0">0.3</b><b class="x1">0.7</b><b class="x2">1.2</b><b class="x3">2.5</b><b class="x3">10</b></div><p>Шар падает через 8 рядов колышков и каждый раз случайно отскакивает влево или вправо. Центральные слоты выпадают чаще всего, края — редко.</p><p>В плюс уходят слоты <b>×1.2</b> и выше. Слоты <b>×0.7</b> и <b>×0.3</b> возвращают только часть ставки.</p></div>
+        <div class="ap-content" id="cnt-r-plinko"><div class="gc-chips"><i>🟣 9 слотов</i><i>Край ×10</i><i>Центр ×0.3</i></div><div class="gc-pl"><b class="x3">10</b><b class="x3">2.5</b><b class="x2">1.2</b><b class="x1">0.7</b><b class="x0">0.3</b><b class="x1">0.7</b><b class="x2">1.2</b><b class="x3">2.5</b><b class="x3">10</b></div><p>Шар падает через 8 рядов колышков и отскакивает влево или вправо, а выплата зависит от слота, в который он попал.</p><p>В плюс уходят слоты <b>×1.2</b> и выше. Слоты <b>×0.7</b> и <b>×0.3</b> возвращают только часть ставки.</p></div>
       </div>
       <div class="gc" style="--ac:255,110,90">
         <div class="gc-top" onclick="togglePerson('r-rocket')"><span class="gc-ic">🚀</span><div class="gc-t"><b>Ракета</b><span>Крэш-игра · множитель до ×100</span></div><span class="ap-arr" id="arr-r-rocket">›</span></div>
         <div class="ap-content" id="cnt-r-rocket"><div class="gc-chips"><i>📈 Растёт без остановки</i><i>🎯 Авто-кешаут 1.01–100×</i><i>Макс ×100</i></div><p>Ракета взлетает, а множитель растёт каждую секунду. Нажми «Забрать» до того, как она взорвётся — выплата равна ставке × множитель в этот момент.</p><p>Не успел — ставка сгорает. Чтобы не следить за экраном, задай авто-кешаут: игра сама заберёт выигрыш на нужном множителе.</p></div>
       </div>
     </div>
+    <div class="home-foot">Исходы могут корректироваться администрацией</div>
   </div>
 </div>
 

@@ -738,6 +738,11 @@ async def daily_backup():
         secs = ((24 - now.hour - 1) * 3600 + (60 - now.minute - 1) * 60 + (60 - now.second))
         await asyncio.sleep(secs)
         await send_backup()
+        try:
+            n = await db.prune_glogs(30)
+            if n: logger.info(f"[maintenance] удалено старых логов: {n}")
+        except Exception as e:
+            logger.warning(f"prune_glogs: {e}")
 
 async def send_backup():
     db_path = Path(os.getenv("DB_PATH", "casino.db"))
@@ -746,14 +751,26 @@ async def send_backup():
     caption = f"💾 <b>Автобэкап TopLuck Casino</b>\nВремя: {ts}"
 
     if db_path.exists():
+        snap = Path("cache") / "backup_snapshot.db"
         try:
-            await bot.send_document(
-                chat_id=LOG_GROUP_ID,
-                message_thread_id=LOG_THREAD_BACKUP,
-                document=BufferedInputFile(db_path.read_bytes(), filename=f"casino_{ts.replace(':','').replace(' ','_')}.db"),
-                caption=caption, parse_mode="HTML")
+            snap.parent.mkdir(exist_ok=True)
+            if snap.exists(): snap.unlink()
+            await db.snapshot(str(snap))                         # согласованная копия, а не сырой файл при включённом WAL
+            raw = await asyncio.to_thread(snap.read_bytes)
+            fname = f"casino_{ts.replace(':','').replace(' ','_')}.db"
+            if len(raw) > 45 * 1024 * 1024:                      # лимит Telegram — 50 МБ
+                import gzip
+                raw = await asyncio.to_thread(gzip.compress, raw, 6); fname += ".gz"
+            if len(raw) > 49 * 1024 * 1024:
+                logger.error(f"Backup DB слишком большой даже в архиве: {len(raw)//1048576} МБ")
+            else:
+                await bot.send_document(chat_id=LOG_GROUP_ID, message_thread_id=LOG_THREAD_BACKUP,
+                    document=BufferedInputFile(raw, filename=fname), caption=caption, parse_mode="HTML")
         except Exception as e:
             logger.warning(f"Backup DB error: {e}")
+        finally:
+            try: snap.unlink()
+            except Exception: pass
 
     if log_path.exists():
         try:
@@ -1309,8 +1326,9 @@ async def api_gta_bet(req: web.Request):
     new_deadline = time.time() + GTA_SPIN_DELAY
     await db.set_lobby_deadline(lid, new_deadline)
     if unique >= GTA_MIN_PLAYERS:
-        if lid in gta_timers: gta_timers[lid].cancel()
-        gta_timers[lid] = asyncio.create_task(_gta_spin_delayed(lid))
+        _t = gta_timers.get(lid)
+        if _t is None or _t.done():                          # дедлайн уже продлён в БД — таймер сам его подхватит
+            gta_timers[lid] = asyncio.create_task(_gta_timer(lid))
     nb = (await db.get_user(uid))["balance"]
     updated_lobby = await db.get_lobby(lid)
     return web.json_response({"success":True,"new_balance":nb,"lobby_id":lid,"players":unique,
@@ -1323,18 +1341,67 @@ async def api_gta_status(req: web.Request):
     bets = await _enrich_bets(await db.get_lobby_bets(lid))
     return web.json_response({"lobby":lobby,"bets":bets})
 
-async def _gta_spin_delayed(lid):
-    await asyncio.sleep(GTA_SPIN_DELAY)
-    await _gta_run(lid)
-    gta_timers.pop(lid, None)
+async def _gta_timer(lid):
+    """Ждёт дедлайн лобби (он продлевается каждой ставкой) и запускает розыгрыш. Таймер никогда не отменяется
+    снаружи — раньше отмена посреди розыгрыша могла оставить лобби вечно «крутящимся» вместе со ставками."""
+    try:
+        while True:
+            lobby = await db.get_lobby(lid)
+            if not lobby or lobby["status"] != "open": return
+            wait = (lobby["deadline"] or 0) - time.time()
+            if wait <= 0: break
+            await asyncio.sleep(min(wait, 3))
+        await _gta_run(lid)
+    except Exception:
+        logger.exception(f"[pvp] timer lobby {lid}")
+    finally:
+        gta_timers.pop(lid, None)
 
-async def _gta_run(lid):
+async def _gta_refund(lid, why="мало игроков"):
+    res = await db.cancel_lobby(lid)
+    for uid_, amt in (res or []):
+        try: await db.add_history(uid_, "win", amt, f"PVP #{lid}: ставка возвращена ({why})")
+        except Exception: pass
+    if res: logger.info(f"[pvp] лобби {lid} отменено ({why}), возвращено ставок: {len(res)}")
+
+GTA_SOLO_TIMEOUT = int(os.getenv("GTA_SOLO_TIMEOUT", 180))
+
+async def _gta_janitor():
+    """Чинит «залипшие» лобби: после перезапуска бота (таймеры потеряны), упавший розыгрыш, игрок один в лобби."""
+    await asyncio.sleep(3)
+    while True:
+        try:
+            now = time.time()
+            for lb in await db.get_unfinished_lobbies():
+                lid = lb["id"]
+                bets = await db.get_lobby_bets(lid)
+                if not bets: continue
+                uniq = len({b["user_id"] for b in bets})
+                last = lb["deadline"] or lb["created_at"] or 0
+                if lb["status"] == "spinning":
+                    if now - last > 30: await _gta_run(lid, recover=True)
+                elif uniq >= GTA_MIN_PLAYERS:
+                    if now > last + 10 and lid not in gta_timers:
+                        gta_timers[lid] = asyncio.create_task(_gta_timer(lid))
+                elif now > last + GTA_SOLO_TIMEOUT:
+                    await _gta_refund(lid, "никто не присоединился")
+        except Exception:
+            logger.exception("[pvp] janitor")
+        await asyncio.sleep(20)
+
+async def _gta_run(lid, recover=False):
     lobby = await db.get_lobby(lid)
-    if not lobby or lobby["status"] != "open": return
+    if not lobby: return
+    if lobby["status"] == "open":
+        if not await db.begin_spin(lid): return          # атомарно: дальше ставки не принимаются, банк финальный
+    elif not (recover and lobby["status"] == "spinning"):
+        return
     bets = await db.get_lobby_bets(lid)
-    if not bets: return
-    await db.set_lobby_spinning(lid)
-    pot, total = lobby["pot"], sum(b["amount"] for b in bets)
+    if not bets:
+        await db.cancel_lobby(lid); return
+    if len({b["user_id"] for b in bets}) < GTA_MIN_PLAYERS:
+        await _gta_refund(lid); return
+    pot = total = sum(b["amount"] for b in bets)
     global_k = await db.get_global_luck_coeff()
 
     luck_map = {}
@@ -1359,7 +1426,7 @@ async def _gta_run(lid):
         lucky_eligible = [b for b in eligible if b["user_id"] in set(lucky100)]
         pool = lucky_eligible if lucky_eligible else eligible
         amounts = [b["amount"] for b in pool]
-        winner_row = random.choices(pool, weights=amounts, k=1)[0]
+        winner_row = _rng.choices(pool, weights=amounts, k=1)[0]
     else:
         weights = []
         for b in eligible:
@@ -1370,7 +1437,7 @@ async def _gta_run(lid):
                 ep = max(lk * global_k, 0.1)
                 w = base * (ep / 50.0)
             weights.append(max(0.001, w))
-        winner_row = random.choices(eligible, weights=weights, k=1)[0]
+        winner_row = _rng.choices(eligible, weights=weights, k=1)[0]
 
     wid = winner_row["user_id"]
 
@@ -1381,7 +1448,8 @@ async def _gta_run(lid):
 
     commission = _comm(pot)
     payout = pot - commission
-    await db.add_to_balance(wid, payout)
+    if not await db.settle_lobby(lid, wid, payout, commission):      # выплата + закрытие — одной транзакцией
+        return
     for _b in bets:                              # итог партии каждого участника — для карты активности в админке
         await db.log_game_result("gta_roulette", _b["user_id"], _b["amount"], payout if _b["user_id"] == wid else 0)
     await db.add_history(wid,"win",payout,f"PVP #{lid}: банк {pot}, комиссия {commission}")
@@ -1395,7 +1463,6 @@ async def _gta_run(lid):
             await db.update_spin_stats(b["user_id"], False, 0, b["amount"])
             await db.add_history(b["user_id"], "lose", b["amount"],
                 f"PVP #{lid}: выиграл {wname or wid}")
-    await db.close_lobby(lid, wid, commission)
 
 
     # win notification disabled
@@ -2259,17 +2326,15 @@ async def api_tower_start(req: web.Request):
     if await db.is_banned(uid): return web.json_response({"error": "⛔ Вы заблокированы."}, status=403)
     if u["balance"] < bet: return web.json_response({"error": "Недостаточно монет"}, status=400)
 
-    # Cancel any existing unfinished tower game (forfeit)
-    if uid in active_towers:
-        old = active_towers[uid]
-        if old.get("floor", 1) > 1:
-            await db.log_game_result("tower", uid, old["bet"], 0)
-            await db.add_history(uid, "lose", old["bet"],
-                f"Башня: незавершённая игра (брошена, этаж {old['floor']})")
-
-    # Generate bomb cell fresh on each step (not pre-generated for infinite tower)
     new_bal = await db.try_debit(uid, bet)
     if new_bal is None: return web.json_response({"error": "Недостаточно монет"}, status=400)
+
+    # Незавершённая прошлая игра считается проигранной — только после успешного списания новой ставки
+    if uid in active_towers:
+        old = active_towers[uid]
+        await db.log_game_result("tower", uid, old["bet"], 0)
+        await db.add_history(uid, "lose", old["bet"],
+            f"Башня: незавершённая игра (брошена, этаж {old.get('floor', 1)})")
 
     active_towers[uid] = {
         "bet":        bet,
@@ -2308,7 +2373,7 @@ async def api_tower_step(req: web.Request):
     if floor > tower_max:
         return web.json_response({"error": "tower completed"}, status=400)
 
-    bomb_idx = random.randint(0, TOWER_CELLS - 1)  # fresh random each floor
+    bomb_idx = _rng.randint(0, TOWER_CELLS - 1)  # fresh random each floor (SystemRandom)
 
     # Apply luck
     roll       = game.get("roll")
@@ -3303,6 +3368,7 @@ async def main():
     await start_web()
     logger.info("Веб-сервер поднят, запускаю фоновые задачи и polling")
     asyncio.create_task(daily_backup())
+    asyncio.create_task(_gta_janitor())          # возвраты/восстановление PVP-лобби
     asyncio.create_task(sync_nft_pack())
     asyncio.create_task(gift_media_loop())      # при старте и далее раз в час
     global _main_loop

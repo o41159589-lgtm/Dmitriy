@@ -410,6 +410,16 @@ function renderGta(lobby,bets){
     }
     return;
   }
+  if(lobby.status==='cancelled'){
+    if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+    tw.style.display='none';
+    if(changed){
+      st.textContent='↩️ Раунд отменён — ставки возвращены';
+      renderPlayers(players,total,null);loadUser();
+      setTimeout(()=>{gtaLobbyId=null;lastStatus=null;angleOff=0;clearTimeout(pollTimer);doPoll();},4000);
+    }
+    return;
+  }
   if(lobby.status==='spinning'){
     if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
     tw.style.display='none';st.textContent='🎡 Крутится!';
